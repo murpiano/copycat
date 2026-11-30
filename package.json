@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "dist": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
-    "prepare": "husky"
+    "prepare": "husky",
+    "rebuild": "electron-builder install-app-deps"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
@@ -67,5 +68,8 @@
     "ts-jest": "^29.2.5",
     "typescript": "^5.6.3",
     "vite": "^8.3.8"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
   }
 }
