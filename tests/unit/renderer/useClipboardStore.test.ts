@@ -93,6 +93,33 @@ describe('useClipboardStore', () => {
     expect(useClipboardStore.getState().items).toHaveLength(1);
   });
 
+  it('fetchItems sets fetchError and empties items when the API call rejects', async () => {
+    installFakeApi({ getItems: jest.fn().mockRejectedValue(new Error('boom')) });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      await useClipboardStore.getState().fetchItems();
+    });
+    expect(useClipboardStore.getState().items).toEqual([]);
+    expect(useClipboardStore.getState().fetchError).toBe(true);
+    consoleError.mockRestore();
+  });
+
+  it('fetchItems clears a previous fetchError once it succeeds again', async () => {
+    const getItems = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce([fakeItem()]);
+    installFakeApi({ getItems });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      await useClipboardStore.getState().fetchItems();
+      await useClipboardStore.getState().fetchItems();
+    });
+    expect(useClipboardStore.getState().fetchError).toBe(false);
+    expect(useClipboardStore.getState().items).toHaveLength(1);
+    consoleError.mockRestore();
+  });
+
   it('setNav maps the images tab onto a type filter', async () => {
     const api = installFakeApi();
     await act(async () => {
