@@ -17,6 +17,8 @@ const OVERSCAN_ROWS = 2;
 
 interface ItemGridProps {
   items: ClipboardItem[];
+  /** Last fetch failed — show a distinct message instead of the empty state. */
+  fetchError: boolean;
   reorderMode: boolean;
   /** Starred and category views can be reordered; the history view cannot. */
   canReorder: boolean;
@@ -34,6 +36,7 @@ interface ItemGridProps {
 
 export function ItemGrid({
   items,
+  fetchError,
   reorderMode,
   canReorder,
   onToggleReorder,
@@ -149,7 +152,9 @@ export function ItemGrid({
       </div>
 
       {items.length === 0 ? (
-        <div className={styles.emptyState}>{t('Ничего не найдено')}</div>
+        <div className={styles.emptyState} role={fetchError ? 'alert' : undefined}>
+          {t(fetchError ? 'Не удалось загрузить историю буфера обмена.' : 'Ничего не найдено')}
+        </div>
       ) : (
         <div
           className={styles.itemGrid}

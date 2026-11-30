@@ -1,0 +1,16 @@
+.fallback {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(
+    1300px 900px at 58% 40%,
+    var(--bg-core) 0%,
+    var(--bg-mid) 55%,
+    var(--bg-edge) 100%
+  );
+  color: var(--text-faint);
+  font-size: 13px;
+}

@@ -33,6 +33,7 @@ function makeItem(id: number): ClipboardItem {
 }
 
 const handlers = {
+  fetchError: false,
   reorderMode: false,
   onToggleReorder: () => {},
   onCancelReorder: () => {},
@@ -76,6 +77,18 @@ describe('ItemGrid', () => {
     expect(screen.queryByTitle('Создать')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTitle('Отменить'));
     expect(onCancelReorder).toHaveBeenCalled();
+  });
+
+  it('shows a plain empty message when there is simply nothing yet', () => {
+    render(<ItemGrid {...handlers} items={[]} canReorder={false} />);
+    expect(screen.getByText('Ничего не найдено')).toBeInTheDocument();
+  });
+
+  it('shows a distinct message when the empty grid is a failed fetch', () => {
+    render(<ItemGrid {...handlers} items={[]} fetchError canReorder={false} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Не удалось загрузить историю буфера обмена.',
+    );
   });
 
   it('shows В начало after the card grid is scrolled', () => {

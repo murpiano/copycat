@@ -73,6 +73,8 @@ interface ClipboardState {
   composing: boolean;
   settingsOpen: boolean;
   settings: AppSettings | null;
+  /** Set when fetchItems last failed, so the grid can tell "empty" from "broken". */
+  fetchError: boolean;
   /** Sidebar drag-to-reorder; the rest of the UI is inert while it runs. */
   navReorderMode: boolean;
   /** Draft order held while dragging, written out only when the user confirms. */
@@ -142,6 +144,7 @@ export const useClipboardStore = create<ClipboardState>((set, get) => ({
   composing: false,
   settingsOpen: false,
   settings: null,
+  fetchError: false,
   navReorderMode: false,
   navOrder: [...DEFAULT_NAV_ORDER],
   hiddenNavEntries: [],
@@ -167,18 +170,23 @@ export const useClipboardStore = create<ClipboardState>((set, get) => ({
       activeCategory !== null
         ? { tags: [activeCategory] }
         : { type: NAV_TYPE[nav], onlyStarred: nav === 'starred' || undefined };
-    let items = await window.copycat.getItems({
-      search: search || undefined,
-      ...scope,
-      ordered: get().isOrderedView() || undefined,
-    });
-    if (nav === 'files' && activeCategory === null) {
-      items = items.filter(
-        (item) =>
-          item.type !== 'text' && (!activeFileGroup || fileGroupOf(item) === activeFileGroup),
-      );
+    try {
+      let items = await window.copycat.getItems({
+        search: search || undefined,
+        ...scope,
+        ordered: get().isOrderedView() || undefined,
+      });
+      if (nav === 'files' && activeCategory === null) {
+        items = items.filter(
+          (item) =>
+            item.type !== 'text' && (!activeFileGroup || fileGroupOf(item) === activeFileGroup),
+        );
+      }
+      if (generation === fetchGeneration) set({ items, fetchError: false });
+    } catch (error) {
+      console.error('[copycat] fetchItems failed:', error);
+      if (generation === fetchGeneration) set({ items: [], fetchError: true });
     }
-    if (generation === fetchGeneration) set({ items });
   },
 
   setSearch(value) {

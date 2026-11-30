@@ -42,6 +42,7 @@ export function App() {
     composing,
     settingsOpen,
     settings,
+    fetchError,
     reorderMode,
     itemOrderDirty,
     navReorderMode,
@@ -236,6 +237,7 @@ export function App() {
         </div>
         <ItemGrid
           items={items}
+          fetchError={fetchError}
           reorderMode={reorderMode}
           // Arranging needs at least a pair to swap, and "Все" keeps its own
           // newest-first order.
