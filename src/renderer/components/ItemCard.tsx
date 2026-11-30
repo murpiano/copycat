@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type MouseEvent } from 'react';
+import { useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { clsx } from 'clsx';
 import styles from './ItemCard.module.css';
 import { useSelectionCursor } from '../useSelectionCursor';
@@ -134,6 +134,16 @@ export function ItemCard({
     onExpand(item.id);
   }
 
+  // Enter/Space bubbles up from the header buttons too, which must keep
+  // acting on themselves rather than also opening the card underneath.
+  function handleCardKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (reorderMode) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    onExpand(item.id);
+  }
+
   /** Header controls act on their own, never on the card underneath. */
   function actOnly(run: () => void) {
     return (event: MouseEvent<HTMLButtonElement>) => {
@@ -158,6 +168,10 @@ export function ItemCard({
       onDrop={onDrop}
       onDragEnd={onDrop}
       onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      role="button"
+      tabIndex={reorderMode ? -1 : 0}
+      aria-label={title}
     >
       <div className={styles.itemCardBar} />
       <div className={styles.itemCardBody}>

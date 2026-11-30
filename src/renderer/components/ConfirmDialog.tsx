@@ -1,6 +1,7 @@
 import { Overlay } from './Overlay';
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { clsx } from 'clsx';
+import { useFocusTrap } from '../useFocusTrap';
 import styles from './ConfirmDialog.module.css';
 import popupStyles from '../shared/popup.module.css';
 import formStyles from '../shared/form.module.css';
@@ -34,41 +35,8 @@ export function ConfirmDialog({
   busy = false,
   error,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const previousFocus = useRef(document.activeElement as HTMLElement | null);
+  const dialogRef = useFocusTrap<HTMLDivElement>();
   const messageId = useId();
-  useEffect(() => {
-    function trapFocus(event: KeyboardEvent) {
-      if (event.key !== 'Tab') return;
-      const buttons = Array.from(
-        dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [],
-      );
-      if (!buttons.length) {
-        event.preventDefault();
-        return;
-      }
-      const first = buttons[0];
-      const last = buttons[buttons.length - 1];
-      if (
-        event.shiftKey &&
-        (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))
-      ) {
-        event.preventDefault();
-        last.focus();
-      } else if (
-        !event.shiftKey &&
-        (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))
-      ) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-    window.addEventListener('keydown', trapFocus, true);
-    return () => {
-      window.removeEventListener('keydown', trapFocus, true);
-      if (previousFocus.current?.isConnected) previousFocus.current.focus();
-    };
-  }, []);
   return (
     <Overlay onClose={() => {}}>
       <div

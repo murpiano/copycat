@@ -112,6 +112,35 @@ describe('ItemCard', () => {
     expect(screen.queryByText('Текст')).not.toBeInTheDocument();
   });
 
+  it('is reachable and operable by keyboard, like a real button', () => {
+    const onExpand = jest.fn();
+    render(<ItemCard {...noopHandlers} item={item} onExpand={onExpand} />);
+    const card = screen.getByRole('button', { name: 'Текст' });
+    expect(card).toHaveAttribute('tabIndex', '0');
+    fireEvent.keyDown(card, { key: 'Enter' });
+    expect(onExpand).toHaveBeenCalledWith(1);
+  });
+
+  it('opens on Space too, and takes itself out of tab order while reordering', () => {
+    const onExpand = jest.fn();
+    const { rerender } = render(<ItemCard {...noopHandlers} item={item} onExpand={onExpand} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Текст' }), { key: ' ' });
+    expect(onExpand).toHaveBeenCalledWith(1);
+
+    rerender(<ItemCard {...noopHandlers} item={item} onExpand={onExpand} reorderMode />);
+    expect(screen.getByRole('button', { name: 'Текст' })).toHaveAttribute('tabIndex', '-1');
+  });
+
+  it('does not also expand the card when Enter is pressed on a header button', () => {
+    const onExpand = jest.fn();
+    const onToggleStar = jest.fn();
+    render(
+      <ItemCard {...noopHandlers} item={item} onExpand={onExpand} onToggleStar={onToggleStar} />,
+    );
+    fireEvent.keyDown(screen.getByLabelText('В избранное'), { key: 'Enter' });
+    expect(onExpand).not.toHaveBeenCalled();
+  });
+
   it('triggers star, edit, and delete from their buttons', () => {
     const onToggleStar = jest.fn();
     const onDelete = jest.fn();

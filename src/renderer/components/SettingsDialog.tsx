@@ -10,6 +10,7 @@ import type { AppSettings, ClearHistoryInput, ClearHistoryScope } from '../../sh
 import { DEFAULT_FILE_SECTION_ORDER, type FileGroup } from '../../shared/file-kind';
 import { CloseIcon } from './icons';
 import { Overlay } from './Overlay';
+import { useFocusTrap } from '../useFocusTrap';
 import { useT } from '../i18n';
 import { attachMurpianoSignature } from './murpianoSignature';
 import styles from './SettingsDialog.module.css';
@@ -302,6 +303,7 @@ export function SettingsDialog({
   ]);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
+  const dialogRef = useFocusTrap<HTMLDivElement>();
 
   async function requestClose() {
     await onHotkeyCapture(false);
@@ -453,8 +455,10 @@ export function SettingsDialog({
     return (
       <Overlay onClose={() => setClearOpen(false)} dismissOnBackdrop={false} dragBackdrop>
         <div
+          ref={dialogRef}
           className={clsx(popupStyles.popup, styles.settingsDialog)}
           role="dialog"
+          aria-modal="true"
           aria-label={t('Очистить историю')}
         >
           <div className={clsx(popupStyles.popupHead, styles.popupHead)}>
@@ -596,8 +600,10 @@ export function SettingsDialog({
   return (
     <Overlay onClose={() => void requestClose()} dragBackdrop>
       <div
+        ref={dialogRef}
         className={clsx(popupStyles.popup, styles.settingsDialog)}
         role="dialog"
+        aria-modal="true"
         aria-label={t('Настройки')}
       >
         <div className={clsx(popupStyles.popupHead, styles.popupHead)}>
