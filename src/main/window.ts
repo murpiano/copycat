@@ -62,9 +62,12 @@ export function createMainWindow({ bounds, onBoundsChange }: MainWindowOptions):
     frame: DEV_WINDOW,
     resizable: true,
     show: false,
+    // Prevents a black flash before the renderer paints. Matches --bg-core.
+    backgroundColor: '#0e1930',
     icon: ICON_PATH,
     webPreferences: {
       preload: `${__dirname}/../preload/index.js`,
+      backgroundThrottling: false,
     },
   });
   win.loadURL(process.env.ELECTRON_RENDERER_URL ?? `file://${__dirname}/../renderer/index.html`);

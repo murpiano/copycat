@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { app, globalShortcut, ipcMain, Tray } from 'electron';
+import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
 import {
   createMainWindow,
   showWindow,
@@ -31,113 +31,119 @@ let paused = false;
 let hotkeyCaptureActive = false;
 let locationTrackerRef: LocationTracker | null = null;
 
-app.whenReady().then(() => {
-  // Tray-only app: without this, macOS would also show a Dock icon and a
-  // Cmd+Tab entry for a window that otherwise only ever opens from the tray.
-  if (process.platform === 'darwin') app.dock?.hide();
+app
+  .whenReady()
+  .then(() => {
+    // Tray-only app: without this, macOS would also show a Dock icon and a
+    // Cmd+Tab entry for a window that otherwise only ever opens from the tray.
+    if (process.platform === 'darwin') app.dock?.hide();
 
-  const userDataDir = app.getPath('userData');
-  const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
-  const db = createDb(path.join(userDataDir, 'db.sqlite'));
-  const tagsRepo = createTagsRepo(db);
-  const itemsRepo = createItemsRepo(db, tagsRepo);
+    const userDataDir = app.getPath('userData');
+    const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
+    const db = createDb(path.join(userDataDir, 'db.sqlite'));
+    const tagsRepo = createTagsRepo(db);
+    const itemsRepo = createItemsRepo(db, tagsRepo);
 
-  const win = createMainWindow({
-    bounds: settingsStore.get().windowBounds,
-    onBoundsChange: (windowBounds) => settingsStore.update({ windowBounds }),
-  });
-  if (DEV_WINDOW) showWindow(win);
-  registerContextMenu(win, () => (settingsStore.get().language === 'en' ? 'en' : 'ru'));
+    const win = createMainWindow({
+      bounds: settingsStore.get().windowBounds,
+      onBoundsChange: (windowBounds) => settingsStore.update({ windowBounds }),
+    });
+    if (DEV_WINDOW) showWindow(win);
+    registerContextMenu(win, () => (settingsStore.get().language === 'en' ? 'en' : 'ru'));
 
-  const locationTracker = createLocationTracker({
-    itemsRepo,
-    previewsDir: path.join(userDataDir, 'previews'),
-    onChanged: () => {
-      if (!win.isDestroyed()) win.webContents.send(IPC.ITEMS_CHANGED);
-    },
-  });
-  locationTrackerRef = locationTracker;
+    const locationTracker = createLocationTracker({
+      itemsRepo,
+      previewsDir: path.join(userDataDir, 'previews'),
+      onChanged: () => {
+        if (!win.isDestroyed()) win.webContents.send(IPC.ITEMS_CHANGED);
+      },
+    });
+    locationTrackerRef = locationTracker;
 
-  const pipeline = createCapturePipeline({
-    itemsRepo,
-    previewsDir: path.join(userDataDir, 'previews'),
-    retentionLimit: DEFAULT_RETENTION_LIMIT,
-    onItemAdded: (item) => {
-      if (!win.isDestroyed()) win.webContents.send(IPC.ITEM_ADDED, item);
-      locationTracker.refresh();
-    },
-  });
-  const watcher = new ClipboardWatcher(new ElectronClipboardReader(), pipeline);
-  watcher.start();
+    const pipeline = createCapturePipeline({
+      itemsRepo,
+      previewsDir: path.join(userDataDir, 'previews'),
+      retentionLimit: DEFAULT_RETENTION_LIMIT,
+      onItemAdded: (item) => {
+        if (!win.isDestroyed()) win.webContents.send(IPC.ITEM_ADDED, item);
+        locationTracker.refresh();
+      },
+    });
+    const watcher = new ClipboardWatcher(new ElectronClipboardReader(), pipeline);
+    watcher.start();
 
-  const toggle = (): void => {
-    if (hotkeyCaptureActive) {
-      hotkeyCaptureActive = false;
-      if (!win.isDestroyed()) win.webContents.send(IPC.HOTKEY_CAPTURE_CANCELED);
-      hideWindow(win);
-      return;
-    }
-    toggleWindow(win);
-  };
-
-  const trayCallbacks = {
-    onOpen: () => showWindow(win),
-    onPauseToggle: () => {
-      paused = !paused;
-      if (paused) watcher.stop();
-      else watcher.start();
-    },
-    onQuit: () => app.quit(),
-  };
-
-  registerIpcHandlers(ipcMain, {
-    itemsRepo,
-    tagsRepo,
-    previewsDir: path.join(userDataDir, 'previews'),
-    refreshLocations: () => locationTracker.refresh(),
-    markSelfWrite: (hash) => watcher.markSelfWrite(hash),
-    readSettings: () => settingsStore.get(),
-    setHotkeyCapture: (capturing) => {
-      hotkeyCaptureActive = capturing;
-    },
-    writeSettings: (input) => {
-      const next = settingsStore.update(input);
-      if (tray && input.language !== undefined) {
-        const language = next.language === 'en' ? 'en' : 'ru';
-        updateTrayMenu(tray, trayCallbacks, language, paused);
-        refreshUpdateTooltip(tray, language);
-      }
-      return next;
-    },
-    hideWindow: () => hideWindow(win),
-    applyHotkey: (accelerator) => {
-      const result = rebindHotkey(settingsStore.get().hotkey, accelerator, toggle);
-      if (result.ok) {
-        settingsStore.setHotkey(accelerator);
+    const toggle = (): void => {
+      if (hotkeyCaptureActive) {
         hotkeyCaptureActive = false;
+        if (!win.isDestroyed()) win.webContents.send(IPC.HOTKEY_CAPTURE_CANCELED);
+        hideWindow(win);
+        return;
       }
-      return result;
-    },
+      toggleWindow(win);
+    };
+
+    const trayCallbacks = {
+      onOpen: () => showWindow(win),
+      onPauseToggle: () => {
+        paused = !paused;
+        if (paused) watcher.stop();
+        else watcher.start();
+      },
+      onQuit: () => app.quit(),
+    };
+
+    registerIpcHandlers(ipcMain, {
+      itemsRepo,
+      tagsRepo,
+      previewsDir: path.join(userDataDir, 'previews'),
+      refreshLocations: () => locationTracker.refresh(),
+      markSelfWrite: (hash) => watcher.markSelfWrite(hash),
+      readSettings: () => settingsStore.get(),
+      setHotkeyCapture: (capturing) => {
+        hotkeyCaptureActive = capturing;
+      },
+      writeSettings: (input) => {
+        const next = settingsStore.update(input);
+        if (tray && input.language !== undefined) {
+          const language = next.language === 'en' ? 'en' : 'ru';
+          updateTrayMenu(tray, trayCallbacks, language, paused);
+          refreshUpdateTooltip(tray, language);
+        }
+        return next;
+      },
+      hideWindow: () => hideWindow(win),
+      applyHotkey: (accelerator) => {
+        const result = rebindHotkey(settingsStore.get().hotkey, accelerator, toggle);
+        if (result.ok) {
+          settingsStore.setHotkey(accelerator);
+          hotkeyCaptureActive = false;
+        }
+        return result;
+      },
+    });
+
+    tray = createTray(
+      path.join(
+        __dirname,
+        process.platform === 'win32'
+          ? '../../resources/small/small.ico'
+          : '../../resources/small/small.png',
+      ),
+      trayCallbacks,
+      settingsStore.get().language === 'en' ? 'en' : 'ru',
+    );
+
+    registerHotkey(settingsStore.get().hotkey, toggle);
+
+    startAutoUpdates(
+      () => tray,
+      () => (settingsStore.get().language === 'en' ? 'en' : 'ru'),
+    );
+  })
+  .catch((err: unknown) => {
+    dialog.showErrorBox('Copycat – startup error', String(err));
+    app.exit(1);
   });
-
-  tray = createTray(
-    path.join(
-      __dirname,
-      process.platform === 'win32'
-        ? '../../resources/small/small.ico'
-        : '../../resources/small/small.png',
-    ),
-    trayCallbacks,
-    settingsStore.get().language === 'en' ? 'en' : 'ru',
-  );
-
-  registerHotkey(settingsStore.get().hotkey, toggle);
-
-  startAutoUpdates(
-    () => tray,
-    () => (settingsStore.get().language === 'en' ? 'en' : 'ru'),
-  );
-});
 
 app.on('before-quit', () => {
   setQuitting(true);
