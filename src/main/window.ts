@@ -71,6 +71,29 @@ export function createMainWindow({ bounds, onBoundsChange }: MainWindowOptions):
     },
   });
   win.loadURL(process.env.ELECTRON_RENDERER_URL ?? `file://${__dirname}/../renderer/index.html`);
+
+  // Queue show requests that arrive before the first paint so the user never
+  // sees a black frame. After the first paint the flag stays true and show()
+  // is instant on every subsequent call.
+  let ready = false;
+  let queued = false;
+  win.once('ready-to-show', () => {
+    ready = true;
+    if (queued) {
+      queued = false;
+      win.show();
+      win.focus();
+    }
+  });
+  const originalShow = win.show.bind(win);
+  win.show = (): void => {
+    if (!ready) {
+      queued = true;
+      return;
+    }
+    originalShow();
+  };
+
   // Remembering the spot the user dragged the window to, so it opens there
   // again after a restart. 'moved' and 'resized' fire once the drag is over.
   const remember = (): void => {
