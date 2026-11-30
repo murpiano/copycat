@@ -103,7 +103,11 @@ export function createMainWindow({ bounds, onBoundsChange }: MainWindowOptions):
   win.on('moved', remember);
   win.on('resized', remember);
   win.on('show', () => {
-    if (!win.webContents.isDestroyed()) win.webContents.send(IPC.WINDOW_SHOWN);
+    if (win.webContents.isDestroyed()) return;
+    // Force a GPU repaint on show: without this, Windows compositor can leave
+    // a black frame visible for a full paint cycle after the window is shown.
+    win.webContents.invalidate();
+    win.webContents.send(IPC.WINDOW_SHOWN);
   });
 
   if (!DEV_WINDOW)

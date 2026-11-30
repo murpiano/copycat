@@ -1,5 +1,10 @@
 import path from 'node:path';
 import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
+
+// Prevent Chromium from suspending the renderer GPU process when the window is
+// hidden. Without this, re-showing after hide can produce a solid black frame
+// on Windows until the next paint cycle completes.
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
 import {
   createMainWindow,
   showWindow,
