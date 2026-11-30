@@ -66,11 +66,11 @@ export function createMainWindow({ bounds, onBoundsChange }: MainWindowOptions):
     backgroundColor: '#0e1930',
     icon: ICON_PATH,
     webPreferences: {
-      preload: `${__dirname}/../preload/index.js`,
+      preload: path.join(__dirname, '../preload/index.js'),
       backgroundThrottling: false,
     },
   });
-  win.loadURL(process.env.ELECTRON_RENDERER_URL ?? `file://${__dirname}/../renderer/index.html`);
+  win.loadURL(process.env.ELECTRON_RENDERER_URL ?? 'app://local/index.html');
 
   // Queue show requests that arrive before the first paint so the user never
   // sees a black frame. After the first paint the flag stays true and show()

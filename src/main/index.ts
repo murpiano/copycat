@@ -5,6 +5,7 @@ import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
 // hidden. Without this, re-showing after hide can produce a solid black frame
 // on Windows until the next paint cycle completes.
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
+import { registerAppProtocol } from './app-protocol';
 import {
   createMainWindow,
   showWindow,
@@ -42,6 +43,8 @@ app
     // Tray-only app: without this, macOS would also show a Dock icon and a
     // Cmd+Tab entry for a window that otherwise only ever opens from the tray.
     if (process.platform === 'darwin') app.dock?.hide();
+
+    registerAppProtocol();
 
     const userDataDir = app.getPath('userData');
     const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
