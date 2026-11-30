@@ -22,6 +22,7 @@ import {
 } from './icons';
 import { Overlay } from './Overlay';
 import { ConfirmDialog } from './ConfirmDialog';
+import { useFocusTrap } from '../useFocusTrap';
 import { useT } from '../i18n';
 
 interface ItemEditDialogProps {
@@ -67,6 +68,7 @@ export function ItemEditDialog({
   const [tags, setTags] = useState<string[]>(item ? item.tags : initialTags);
   const [draft, setDraft] = useState('');
   const [asking, setAsking] = useState(false);
+  const dialogRef = useFocusTrap<HTMLDivElement>();
 
   const dirty = item
     ? title !== (item.title ?? '') ||
@@ -237,8 +239,10 @@ export function ItemEditDialog({
   return (
     <Overlay onClose={requestClose} dismissOnBackdrop={false}>
       <div
+        ref={dialogRef}
         className={clsx(popupStyles.popup, styles.editDialog)}
         role="dialog"
+        aria-modal="true"
         aria-label={t(item ? 'Редактирование' : 'Новый блок')}
       >
         <div className={popupStyles.popupHead}>

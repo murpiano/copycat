@@ -4,6 +4,7 @@ import type { ClipboardItem } from '../../shared/types';
 import { badgeIcon, copyLabel, fileIcon, formatAge, itemDisplayTitle } from './ItemCard';
 import { CloseIcon, CopyIcon, PencilIcon } from './icons';
 import { useSelectionCursor } from '../useSelectionCursor';
+import { useFocusTrap } from '../useFocusTrap';
 import { Overlay } from './Overlay';
 import { useLanguage, useT } from '../i18n';
 import { useClipboardStore } from '../store/useClipboardStore';
@@ -25,6 +26,7 @@ export function ItemPopup({ item, onClose, onCopy, onEdit }: ItemPopupProps) {
   const { selecting, ref: contentRef } = useSelectionCursor<HTMLDivElement>();
   const [openError, setOpenError] = useState(false);
   const relinkItem = useClipboardStore((s) => s.relinkItem);
+  const dialogRef = useFocusTrap<HTMLDivElement>();
 
   async function handleRelink() {
     const picked = await window.copycat.pickObject(item.kind === 'folder' ? 'folder' : 'file');
@@ -44,9 +46,11 @@ export function ItemPopup({ item, onClose, onCopy, onEdit }: ItemPopupProps) {
   return (
     <Overlay onClose={onClose}>
       <div
+        ref={dialogRef}
         className={popupStyles.popup}
         data-type={item.type}
         role="dialog"
+        aria-modal="true"
         aria-label={t('Содержимое')}
       >
         <div className={popupStyles.popupHead}>

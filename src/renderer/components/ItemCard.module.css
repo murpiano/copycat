@@ -38,6 +38,11 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+.itemCard:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 /* Reorder mode: the shaking card signals it can be dragged. */
 .jiggle {
   animation: card-jiggle 220ms ease-in-out infinite;
