@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type JSX } from 'react';
 import { clsx } from 'clsx';
-import appIcon from '../../../resources/small/small.png';
+import appIcon from '../../../resources/small/app-logo.png';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useT } from '../i18n';
 import styles from './Sidebar.module.css';

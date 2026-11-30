@@ -16,7 +16,7 @@ publish:
   releaseType: release
 win:
   target: nsis
-  icon: resources/small/small.ico
+  icon: resources/small/app-icon.ico
   artifactName: Copycat-Setup-${version}.${ext}
 mac:
   # Separate per-arch builds, not a single "universal" binary: electron-builder's
@@ -29,7 +29,7 @@ mac:
       arch: [x64, arm64]
     - target: zip
       arch: [x64, arm64]
-  icon: resources/small/small.icns
+  icon: resources/small/app-icon.icns
   category: public.app-category.utilities
   artifactName: Copycat-${version}-${arch}.${ext}
   # No Apple Developer ID yet: ship unsigned rather than have electron-builder
@@ -39,8 +39,8 @@ mac:
   identity: null
 nsis:
   installerSidebar: resources/large/installer-sidebar.bmp
-  installerIcon: resources/small/small.ico
-  uninstallerIcon: resources/small/small.ico
+  installerIcon: resources/small/app-icon.ico
+  uninstallerIcon: resources/small/app-icon.ico
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
