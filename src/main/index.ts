@@ -136,7 +136,7 @@ app
       path.join(
         __dirname,
         process.platform === 'win32'
-          ? '../../resources/logo/copycat-logo.png'
+          ? '../../resources/logo/copycat-logo.ico'
           : '../../resources/logo/copycat-logo.png',
       ),
       trayCallbacks,

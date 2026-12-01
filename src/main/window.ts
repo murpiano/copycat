@@ -6,7 +6,7 @@ import { IPC } from '../shared/ipc-channels';
 const ICON_PATH = path.join(
   __dirname,
   process.platform === 'win32'
-    ? '../../resources/logo/copycat.png'
+    ? '../../resources/logo/copycat.ico'
     : '../../resources/logo/copycat.png',
 );
 
