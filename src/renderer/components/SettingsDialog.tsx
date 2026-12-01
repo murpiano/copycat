@@ -679,21 +679,6 @@ export function SettingsDialog({
             </button>
           </div>
 
-          <div className={formStyles.field}>
-            <span className={formStyles.fieldLabel}>{t('Улучшение приложения')}</span>
-            <label className={clsx(formStyles.field, formStyles.fieldRow)}>
-              <input
-                type="checkbox"
-                checked={settings?.telemetryEnabled ?? false}
-                onChange={(e) => onTelemetryChange(e.target.checked)}
-              />
-              <span>{t('Помогите улучшить Copycat')}</span>
-            </label>
-            <span className={formStyles.fieldHint}>
-              {t('Анонимные отчёты об ошибках (Sentry)')}
-            </span>
-          </div>
-
           <div className={formStyles.fieldPair}>
             <div className={formStyles.field}>
               <span className={formStyles.fieldLabel}>{t('Язык')}</span>
@@ -753,6 +738,18 @@ export function SettingsDialog({
                 </button>
               </div>
             </div>
+          </div>
+
+          <div className={formStyles.field}>
+            <span className={formStyles.fieldLabel}>{t('Улучшение приложения')}</span>
+            <label className={clsx(formStyles.field, formStyles.fieldRow)}>
+              <input
+                type="checkbox"
+                checked={settings?.telemetryEnabled ?? false}
+                onChange={(e) => onTelemetryChange(e.target.checked)}
+              />
+              <span>{t('Отправлять отчёты об ошибках')}</span>
+            </label>
           </div>
 
           <div className={clsx(formStyles.dialogActions, formStyles.dialogActionsSplit)}>
