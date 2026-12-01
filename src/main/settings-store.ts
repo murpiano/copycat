@@ -25,6 +25,7 @@ function defaults(): AppSettings {
     hiddenFileSections: [],
     hiddenCategories: [],
     windowBounds: null,
+    telemetryEnabled: false,
   };
 }
 
@@ -142,6 +143,7 @@ export function createSettingsStore(filePath: string): SettingsStore {
         hiddenFileSections: sanitizeHiddenFileSections(raw.hiddenFileSections),
         hiddenCategories: sanitizeHiddenCategories(raw.hiddenCategories),
         windowBounds: sanitizeBounds(raw.windowBounds),
+        telemetryEnabled: raw.telemetryEnabled === true,
       };
     } catch {
       // Missing or corrupt file: fall back to defaults rather than refuse to start.
@@ -192,6 +194,9 @@ export function createSettingsStore(filePath: string): SettingsStore {
           : {}),
         ...(input.windowBounds !== undefined
           ? { windowBounds: sanitizeBounds(input.windowBounds) }
+          : {}),
+        ...(input.telemetryEnabled !== undefined
+          ? { telemetryEnabled: input.telemetryEnabled }
           : {}),
       });
     },

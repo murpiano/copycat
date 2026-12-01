@@ -93,6 +93,8 @@ export interface AppSettings {
   hiddenCategories?: string[];
   /** Where the window was left, so it comes back there after a restart. */
   windowBounds: WindowBounds | null;
+  /** Opt-in: sends crash/error reports to Sentry. Off until the user turns it on. */
+  telemetryEnabled?: boolean;
 }
 
 /** Any subset of the settings; omitted keys keep their stored value. */

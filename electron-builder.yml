@@ -5,6 +5,9 @@ directories:
 files:
   - out/**/*
   - resources/**/*
+  # Hidden source maps (electron.vite.config.ts) are uploaded to Sentry in CI
+  # and must never ship inside the installer itself.
+  - '!out/**/*.map'
 # electron-updater reads this feed from inside the installed app, so a release
 # published here is picked up by every machine that already has Copycat.
 publish:

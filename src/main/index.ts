@@ -6,6 +6,7 @@ import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
 // on Windows until the next paint cycle completes.
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 import { registerAppProtocol } from './app-protocol';
+import { initSentry } from './sentry';
 import {
   createMainWindow,
   showWindow,
@@ -48,6 +49,7 @@ app
 
     const userDataDir = app.getPath('userData');
     const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
+    initSentry(() => settingsStore.get().telemetryEnabled ?? false);
     const db = createDb(path.join(userDataDir, 'db.sqlite'));
     const tagsRepo = createTagsRepo(db);
     const itemsRepo = createItemsRepo(db, tagsRepo);

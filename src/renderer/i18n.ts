@@ -29,6 +29,8 @@ const english: Record<string, string> = {
   Тема: 'Theme',
   Тёмная: 'Dark',
   Светлая: 'Light',
+  Приватность: 'Privacy',
+  'Отправлять отчёты об ошибках (Sentry)': 'Send crash reports (Sentry)',
   'Развернуть раздел категорий': 'Expand categories',
   'Развернуть раздел файлов': 'Expand files',
   'Настроить разделы': 'Configure sections',

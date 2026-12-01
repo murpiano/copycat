@@ -313,6 +313,7 @@ export function App() {
           onFilesExpandedChange={(filesExpanded) => void updateSettings({ filesExpanded })}
           onLanguageChange={(language) => void updateSettings({ language })}
           onThemeChange={(theme) => void updateSettings({ theme })}
+          onTelemetryChange={(telemetryEnabled) => void updateSettings({ telemetryEnabled })}
           onNavReorderStart={startNavReorder}
           categories={categories}
           onClearHistory={clearHistory}
