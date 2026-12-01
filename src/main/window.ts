@@ -6,8 +6,8 @@ import { IPC } from '../shared/ipc-channels';
 const ICON_PATH = path.join(
   __dirname,
   process.platform === 'win32'
-    ? '../../resources/small/app-icon.ico'
-    : '../../resources/small/app-icon.png',
+    ? '../../resources/logo/copycat.png'
+    : '../../resources/logo/copycat.png',
 );
 
 // Escape hatch for compositors that never focus a new window (WSLg): the
