@@ -38,6 +38,12 @@ let paused = false;
 let hotkeyCaptureActive = false;
 let locationTrackerRef: LocationTracker | null = null;
 
+// Sentry must be initialised before the app 'ready' event; userData path is
+// available at module-load time so settingsStore can be created here too.
+const userDataDir = app.getPath('userData');
+const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
+initSentry(() => settingsStore.get().telemetryEnabled ?? false);
+
 app
   .whenReady()
   .then(() => {
@@ -46,10 +52,6 @@ app
     if (process.platform === 'darwin') app.dock?.hide();
 
     registerAppProtocol();
-
-    const userDataDir = app.getPath('userData');
-    const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
-    initSentry(() => settingsStore.get().telemetryEnabled ?? false);
     const db = createDb(path.join(userDataDir, 'db.sqlite'));
     const tagsRepo = createTagsRepo(db);
     const itemsRepo = createItemsRepo(db, tagsRepo);
