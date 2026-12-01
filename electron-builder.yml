@@ -19,7 +19,7 @@ publish:
   releaseType: release
 win:
   target: nsis
-  icon: resources/logo/copycat.png
+  icon: resources/logo/copycat.ico
   artifactName: Copycat-Setup-${version}.${ext}
 mac:
   # Separate per-arch builds, not a single "universal" binary: electron-builder's
@@ -42,8 +42,8 @@ mac:
   identity: null
 nsis:
   installerSidebar: resources/logo/installer-sidebar.bmp
-  installerIcon: resources/logo/copycat.png
-  uninstallerIcon: resources/logo/copycat.png
+  installerIcon: resources/logo/copycat.ico
+  uninstallerIcon: resources/logo/copycat.ico
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
