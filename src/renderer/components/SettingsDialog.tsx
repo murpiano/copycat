@@ -680,15 +680,18 @@ export function SettingsDialog({
           </div>
 
           <div className={formStyles.field}>
-            <span className={formStyles.fieldLabel}>{t('Приватность')}</span>
+            <span className={formStyles.fieldLabel}>{t('Улучшение приложения')}</span>
             <label className={clsx(formStyles.field, formStyles.fieldRow)}>
               <input
                 type="checkbox"
                 checked={settings?.telemetryEnabled ?? false}
                 onChange={(e) => onTelemetryChange(e.target.checked)}
               />
-              <span>{t('Отправлять отчёты об ошибках (Sentry)')}</span>
+              <span>{t('Помогите улучшить Copycat')}</span>
             </label>
+            <span className={formStyles.fieldHint}>
+              {t('Анонимные отчёты об ошибках (Sentry)')}
+            </span>
           </div>
 
           <div className={formStyles.fieldPair}>
