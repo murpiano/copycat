@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { translateUi } from '../i18n';
 import { useClipboardStore } from '../store/useClipboardStore';
+import { captureException } from '../sentry';
 import uiStyles from '../shared/ui.module.css';
 import styles from './ErrorBoundary.module.css';
 
@@ -27,6 +28,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: unknown): void {
     console.error('[copycat] renderer crashed:', error);
+    captureException(error);
   }
 
   render(): ReactNode {

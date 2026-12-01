@@ -25,6 +25,21 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Upload source maps to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: murpiano
+          SENTRY_PROJECT: copycat
+        shell: bash
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::warning::Secret SENTRY_AUTH_TOKEN is missing; skipping source map upload."
+            exit 0
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          npx @sentry/cli releases new "$version"
+          npx @sentry/cli sourcemaps upload --release "$version" out/main out/preload out/renderer
+          npx @sentry/cli releases finalize "$version"
       - name: Build and publish installer
         run: npx electron-builder --win --publish always
         env:

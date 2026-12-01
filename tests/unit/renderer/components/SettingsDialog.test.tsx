@@ -178,4 +178,22 @@ describe('SettingsDialog', () => {
 
     await screen.findByText('Сочетание занято');
   });
+
+  it('starts the error-reporting toggle off and reports a change when switched on', () => {
+    const onTelemetryChange = jest.fn();
+    render(
+      <SettingsDialog
+        settings={useClipboardStore.getState().settings}
+        onClose={() => {}}
+        onHotkeyChange={async () => ({ ok: true })}
+        onCategoriesExpandedChange={() => {}}
+        onNavReorderStart={() => {}}
+        onTelemetryChange={onTelemetryChange}
+      />,
+    );
+    const toggle = screen.getByLabelText('Отправлять отчёты об ошибках (Sentry)');
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(onTelemetryChange).toHaveBeenCalledWith(true);
+  });
 });

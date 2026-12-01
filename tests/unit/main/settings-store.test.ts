@@ -23,7 +23,14 @@ describe('settings-store', () => {
       hiddenFileSections: [],
       hiddenCategories: [],
       windowBounds: null,
+      telemetryEnabled: false,
     });
+  });
+
+  it('persists the telemetry opt-in without dropping existing settings', () => {
+    const file = tempFile();
+    createSettingsStore(file).update({ telemetryEnabled: true });
+    expect(createSettingsStore(file).get()).toMatchObject({ telemetryEnabled: true });
   });
 
   it('persists English without dropping existing settings', () => {

@@ -269,6 +269,7 @@ interface SettingsDialogProps {
   onFilesExpandedChange?: (expanded: boolean) => void;
   onLanguageChange?: (language: 'ru' | 'en') => void;
   onThemeChange?: (theme: 'light' | 'dark') => void;
+  onTelemetryChange?: (enabled: boolean) => void;
   onNavReorderStart: () => void;
   categories?: string[];
   onClearHistory?: (input: ClearHistoryInput) => Promise<void>;
@@ -283,6 +284,7 @@ export function SettingsDialog({
   onFilesExpandedChange = () => {},
   onLanguageChange = () => {},
   onThemeChange = () => {},
+  onTelemetryChange = () => {},
   onNavReorderStart,
   categories = [],
   onClearHistory = async () => {},
@@ -675,6 +677,18 @@ export function SettingsDialog({
             >
               {t('Очистить историю')}
             </button>
+          </div>
+
+          <div className={formStyles.field}>
+            <span className={formStyles.fieldLabel}>{t('Приватность')}</span>
+            <label className={clsx(formStyles.field, formStyles.fieldRow)}>
+              <input
+                type="checkbox"
+                checked={settings?.telemetryEnabled ?? false}
+                onChange={(e) => onTelemetryChange(e.target.checked)}
+              />
+              <span>{t('Отправлять отчёты об ошибках (Sentry)')}</span>
+            </label>
           </div>
 
           <div className={formStyles.fieldPair}>
