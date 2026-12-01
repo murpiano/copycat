@@ -1,5 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+// Must run before `../renderer/App` is imported below: that pulls in
+// useClipboardStore, which reads the sidebar's category list from
+// localStorage at module-eval time.
+import './seed-categories';
 import { App } from '../renderer/App';
 import { DemoErrorBoundary } from './DemoErrorBoundary';
 import { DemoBanner } from './DemoBanner';

@@ -14,12 +14,9 @@ import { DEFAULT_HOTKEY, DEFAULT_NAV_ORDER } from '../shared/config';
 import { DEFAULT_FILE_SECTION_ORDER } from '../shared/file-kind';
 import { matchesClearHistory } from '../shared/clear-history';
 import { seedItems } from './mock-data';
+import { DEMO_SEED_VERSION } from './seed-version';
 
 const STORAGE_KEY = 'copycat-demo-state';
-// Bump whenever seedItems()/defaultSettings() change shape, so a visitor's
-// stale localStorage state (e.g. pre-base-path asset URLs) gets reseeded
-// instead of staying broken forever.
-const STATE_VERSION = 2;
 
 interface DemoState {
   version: number;
@@ -30,7 +27,7 @@ interface DemoState {
 
 function defaultSettings(): AppSettings {
   return {
-    language: 'ru',
+    language: 'en',
     theme: 'dark',
     hotkey: DEFAULT_HOTKEY,
     categoriesExpanded: true,
@@ -50,13 +47,18 @@ function loadState(): DemoState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed.version === STATE_VERSION) return parsed;
+      if (parsed.version === DEMO_SEED_VERSION) return parsed;
     }
   } catch {
     /* corrupt or unavailable storage falls back to a fresh seed below */
   }
   const items = seedItems(Date.now());
-  return { version: STATE_VERSION, items, settings: defaultSettings(), nextId: items.length + 1 };
+  return {
+    version: DEMO_SEED_VERSION,
+    items,
+    settings: defaultSettings(),
+    nextId: items.length + 1,
+  };
 }
 
 function normalizeTag(name: string): string {
