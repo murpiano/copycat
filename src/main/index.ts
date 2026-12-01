@@ -136,8 +136,8 @@ app
       path.join(
         __dirname,
         process.platform === 'win32'
-          ? '../../resources/small/small.ico'
-          : '../../resources/small/small.png',
+          ? '../../resources/logo/copycat-logo.png'
+          : '../../resources/logo/copycat-logo.png',
       ),
       trayCallbacks,
       settingsStore.get().language === 'en' ? 'en' : 'ru',
