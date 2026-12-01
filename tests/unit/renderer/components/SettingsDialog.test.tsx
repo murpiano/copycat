@@ -191,7 +191,7 @@ describe('SettingsDialog', () => {
         onTelemetryChange={onTelemetryChange}
       />,
     );
-    const toggle = screen.getByLabelText('Отправлять отчёты об ошибках (Sentry)');
+    const toggle = screen.getByLabelText('Помогите улучшить Copycat');
     expect(toggle).not.toBeChecked();
     fireEvent.click(toggle);
     expect(onTelemetryChange).toHaveBeenCalledWith(true);
