@@ -9,9 +9,23 @@ import { net, protocol } from 'electron';
 // CSS all behave like they do in dev under http://localhost.
 export const APP_SCHEME = 'app';
 
+// Chromium blocks file:// image loads from an app:// origin (cross-scheme).
+// local-file:// is a privileged custom scheme that proxies arbitrary local
+// files through the main process, keeping the app:// security context intact.
+export const LOCAL_FILE_SCHEME = 'local-file';
+
 protocol.registerSchemesAsPrivileged([
   {
     scheme: APP_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+    },
+  },
+  {
+    scheme: LOCAL_FILE_SCHEME,
     privileges: {
       standard: true,
       secure: true,
@@ -31,6 +45,18 @@ export function registerAppProtocol(): void {
     if (!filePath.startsWith(RENDERER_ROOT)) {
       return new Response('Forbidden', { status: 403 });
     }
+    return net.fetch(pathToFileURL(filePath).toString());
+  });
+}
+
+export function registerLocalFileProtocol(): void {
+  protocol.handle(LOCAL_FILE_SCHEME, (request) => {
+    const url = new URL(request.url);
+    // Reconstruct the absolute path from host+pathname (Windows drive letter
+    // ends up as the host component: local-file://C/path → C:/path).
+    const host = url.hostname; // e.g. "c" on Windows, "" on Unix
+    const pathname = decodeURIComponent(url.pathname);
+    const filePath = host ? path.normalize(`${host}:${pathname}`) : path.normalize(pathname);
     return net.fetch(pathToFileURL(filePath).toString());
   });
 }
