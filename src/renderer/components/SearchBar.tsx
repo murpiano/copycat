@@ -12,6 +12,7 @@ interface SearchBarProps {
 export function SearchBar({ value, onChange }: SearchBarProps) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
+  const settingsOpen = useClipboardStore((s) => s.settingsOpen);
 
   useEffect(() => {
     // Focus search initially, but preserve the control the user was editing
@@ -39,6 +40,12 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
     window.addEventListener('focus', focus);
     return () => window.removeEventListener('focus', focus);
   }, []);
+
+  // Reclaim focus after settings dialog closes — focus-trap returns it to the
+  // trigger button, so we redirect it to the search input instead.
+  useEffect(() => {
+    if (!settingsOpen) inputRef.current?.focus();
+  }, [settingsOpen]);
 
   return (
     <div className={styles.searchField}>
