@@ -14,14 +14,17 @@ import type {
 function toFileUrl(filePath: string): string {
   const normalized = filePath.replaceAll('\\', '/');
   const windowsDrive = normalized.match(/^[A-Za-z]:/);
-  const root = windowsDrive ? `/${normalized.slice(0, 2)}` : '';
   const pathPart = (windowsDrive ? normalized.slice(2) : normalized).replace(/^\/+/, '');
   const encodedPath = pathPart
     .split('/')
     .filter(Boolean)
     .map((part) => encodeURIComponent(part))
     .join('/');
-  return `file://${root}/${encodedPath}`;
+  // Use local-file:// (custom privileged scheme) instead of file:// to avoid
+  // Chromium's cross-scheme block when loading images from an app:// origin.
+  // On Windows: local-file://c/Users/... (drive letter becomes the host).
+  const host = windowsDrive ? normalized.slice(0, 1).toLowerCase() : '';
+  return `local-file://${host}/${encodedPath}`;
 }
 
 const api: CopycatAPI = {

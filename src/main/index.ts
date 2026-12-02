@@ -5,7 +5,7 @@ import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
 // hidden. Without this, re-showing after hide can produce a solid black frame
 // on Windows until the next paint cycle completes.
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
-import { registerAppProtocol } from './app-protocol';
+import { registerAppProtocol, registerLocalFileProtocol } from './app-protocol';
 import { initSentry } from './sentry';
 import {
   createMainWindow,
@@ -52,6 +52,7 @@ app
     if (process.platform === 'darwin') app.dock?.hide();
 
     registerAppProtocol();
+    registerLocalFileProtocol();
 
     const userDataDir = app.getPath('userData');
     const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
