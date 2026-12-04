@@ -41,10 +41,6 @@
   --overlay-scrim: rgba(4, 8, 20, 0.64);
   --tooltip-bg: #1f2c4a;
   --tooltip-ink: #f3f5f9;
-
-  /* The dark theme needs a white backdrop behind the logo artwork to read
-     clearly; the light theme already gives it enough contrast on its own. */
-  --logo-bg: #ffffff;
 }
 
 :root[data-theme='light'] {
@@ -83,10 +79,6 @@
   --preview-bg: #e9ecf0;
   --image-frame-bg: #dde1e7;
   --overlay-scrim: rgba(20, 24, 32, 0.35);
-
-  /* :root always matches, so its --logo-bg would otherwise leak in here too;
-     the light theme reads fine on its own and gets no backdrop. */
-  --logo-bg: transparent;
 }
 
 * {

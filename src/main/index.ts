@@ -140,11 +140,14 @@ app
     });
 
     tray = createTray(
+      // Tray-only variant: same artwork with a white outline, so the dark-blue
+      // badge still reads against a dark taskbar. Every other surface (window,
+      // taskbar button, Start menu, installer) keeps the plain logo.
       path.join(
         __dirname,
         process.platform === 'win32'
-          ? '../../resources/logo/copycat-logo.ico'
-          : '../../resources/logo/copycat-logo.png',
+          ? '../../resources/logo/copycat-tray.ico'
+          : '../../resources/logo/copycat-tray.png',
       ),
       trayCallbacks,
       settingsStore.get().language === 'en' ? 'en' : 'ru',
