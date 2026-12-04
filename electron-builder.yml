@@ -8,6 +8,9 @@ files:
   # Hidden source maps (electron.vite.config.ts) are uploaded to Sentry in CI
   # and must never ship inside the installer itself.
   - '!out/**/*.map'
+  # README-only asset: the authorship signature is read from GitHub, never by
+  # the app itself, so it stays out of the installer.
+  - '!resources/murpiano-signature.gif'
 # electron-updater reads this feed from inside the installed app, so a release
 # published here is picked up by every machine that already has Copycat.
 publish:
