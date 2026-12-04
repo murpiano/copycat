@@ -51,12 +51,26 @@
   border-radius: 10px;
 }
 
-.sidebarLogo {
+.sidebarLogo,
+.sidebarLogoMono {
   /* Square, not height-only: the artwork is square-padded at build time, so a
      rounded-square badge keeps it equidistant from the backdrop on every side. */
   height: 32px;
   width: 32px;
   object-fit: contain;
+}
+
+/* Dark theme shows the bare white glyph; light theme keeps the plated logo. */
+.sidebarLogoMono {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .sidebarLogo {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .sidebarLogoMono {
+  display: block;
 }
 
 .sidebarTitle {

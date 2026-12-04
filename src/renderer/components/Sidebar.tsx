@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type JSX } from 'react';
 import { clsx } from 'clsx';
 import appIcon from '../../../resources/logo/copycat-logo.png';
+import appIconMono from '../../../resources/logo/copycat-logo-mono.png';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useT } from '../i18n';
 import styles from './Sidebar.module.css';
@@ -457,7 +458,11 @@ export function Sidebar({
       <div className={styles.sidebarHead}>
         <div className={styles.sidebarTitleGroup}>
           <span className={styles.sidebarLogoBadge}>
+            {/* Two assets, one shown per theme (CSS, so it follows data-theme
+                without this component subscribing to the theme itself): the
+                plated logo on light, the bare white glyph on dark. */}
             <img className={styles.sidebarLogo} src={appIcon} alt="" />
+            <img className={styles.sidebarLogoMono} src={appIconMono} alt="" />
           </span>
           <span className={styles.sidebarTitle}>CopyCat</span>
         </div>
