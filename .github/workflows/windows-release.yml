@@ -40,7 +40,18 @@ jobs:
           npx @sentry/cli releases new "$version"
           npx @sentry/cli sourcemaps upload --release "$version" out/main out/preload out/renderer
           npx @sentry/cli releases finalize "$version"
-      - name: Build and publish installer
-        run: npx electron-builder --win --publish always
+      - name: Build Windows 10/11 installer (x64 and x86)
+        run: npx electron-builder --win --publish never
+      - name: Build Windows 7 SP1 installer (x64 and x86)
+        run: npm run dist:legacy
+      - name: Write installer checksums
+        shell: bash
+        run: |
+          cd release
+          sha256sum ./*.exe ./legacy/*.exe | sed 's#\./legacy/##; s#\./##' > SHA256SUMS-Windows.txt
+      - name: Upload both offline installers
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" release/*.exe release/*.blockmap release/latest.yml release/legacy/*.exe release/SHA256SUMS-Windows.txt --clobber

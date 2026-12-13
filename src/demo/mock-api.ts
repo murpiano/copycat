@@ -39,6 +39,8 @@ function defaultSettings(): AppSettings {
     hiddenCategories: [],
     windowBounds: null,
     telemetryEnabled: false,
+    launchAtStartup: false,
+    launchAtStartupAvailable: true,
   };
 }
 

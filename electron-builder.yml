@@ -21,7 +21,9 @@ publish:
   # so a drafted release would reach nobody until someone published it by hand.
   releaseType: release
 win:
-  target: nsis
+  target:
+    - target: nsis
+      arch: [x64, ia32]
   icon: resources/logo/copycat-logo.ico
   artifactName: Copycat-Setup-${version}.${ext}
 mac:

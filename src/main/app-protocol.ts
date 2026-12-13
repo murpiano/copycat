@@ -2,6 +2,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { net, protocol } from 'electron';
 
+const legacyProtocol = Number(process.versions.electron.split('.')[0]) < 25;
+
 // The renderer is loaded through this scheme instead of file://, because
 // Chromium refuses to load type="module" scripts (what Vite emits) from a
 // file:// origin — that left the window painting only its background color.
@@ -38,6 +40,15 @@ protocol.registerSchemesAsPrivileged([
 const RENDERER_ROOT = path.join(__dirname, '../renderer');
 
 export function registerAppProtocol(): void {
+  if (legacyProtocol) {
+    protocol.registerFileProtocol(APP_SCHEME, (request, callback) => {
+      const { pathname } = new URL(request.url);
+      const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+      const filePath = path.normalize(path.join(RENDERER_ROOT, decodeURIComponent(relative)));
+      callback(filePath.startsWith(RENDERER_ROOT + path.sep) ? filePath : { error: -10 });
+    });
+    return;
+  }
   protocol.handle(APP_SCHEME, (request) => {
     const { pathname } = new URL(request.url);
     const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
@@ -50,6 +61,15 @@ export function registerAppProtocol(): void {
 }
 
 export function registerLocalFileProtocol(): void {
+  if (legacyProtocol) {
+    protocol.registerFileProtocol(LOCAL_FILE_SCHEME, (request, callback) => {
+      const url = new URL(request.url);
+      const host = url.hostname;
+      const pathname = decodeURIComponent(url.pathname);
+      callback(path.normalize(host ? `${host}:${pathname}` : pathname));
+    });
+    return;
+  }
   protocol.handle(LOCAL_FILE_SCHEME, (request) => {
     const url = new URL(request.url);
     // Reconstruct the absolute path from host+pathname (Windows drive letter

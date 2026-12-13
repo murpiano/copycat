@@ -30,7 +30,8 @@ const english: Record<string, string> = {
   Тёмная: 'Dark',
   Светлая: 'Light',
   Приватность: 'Privacy',
-  'Улучшение приложения': 'Help improve the app',
+  Система: 'System',
+  'Запускать с системой': 'Launch at startup',
   'Отправлять отчёты об ошибках': 'Send crash reports',
   'Демо-версия с примерами карточек. Буфер обмена и файлы ОС здесь недоступны — для реальной работы нужно':
     'Demo with sample cards. Clipboard and OS file access aren’t available here — for real use you need the',

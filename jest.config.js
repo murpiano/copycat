@@ -2,6 +2,7 @@ module.exports = {
   projects: [
     {
       displayName: 'node',
+      modulePathIgnorePatterns: ['<rootDir>/build/'],
       preset: 'ts-jest',
       testEnvironment: 'node',
       testMatch: [
@@ -14,6 +15,7 @@ module.exports = {
     },
     {
       displayName: 'jsdom',
+      modulePathIgnorePatterns: ['<rootDir>/build/'],
       preset: 'ts-jest',
       testEnvironment: 'jsdom',
       testMatch: ['**/tests/unit/renderer/**/*.test.{ts,tsx}'],

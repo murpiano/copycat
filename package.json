@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "build:legacy": "node scripts/build-legacy.mjs",
     "build:demo": "vite build --config vite.demo.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
@@ -15,6 +16,7 @@
     "test": "jest --runInBand",
     "test:e2e": "playwright test",
     "dist": "npm run build && electron-builder --win",
+    "dist:legacy": "npm run build:legacy && node scripts/prepare-legacy.mjs && npm ci --prefix build/legacy --omit=dev --ignore-scripts && electron-builder --projectDir build/legacy --config electron-builder.yml --win --x64 --ia32 --publish never",
     "dist:mac": "npm run build && electron-builder --mac",
     "prepare": "husky",
     "rebuild": "electron-builder install-app-deps"

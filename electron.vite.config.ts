@@ -5,6 +5,7 @@ export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
     build: {
+      target: process.env.COPYCAT_LEGACY === '1' ? 'node16' : undefined,
       // Generated, never deployed alongside the bundle: uploaded to Sentry
       // in CI instead, so a stack trace can be unminified without the
       // public build itself exposing original source.
@@ -14,6 +15,7 @@ export default defineConfig({
   preload: {
     plugins: [externalizeDepsPlugin()],
     build: {
+      target: process.env.COPYCAT_LEGACY === '1' ? 'node16' : undefined,
       sourcemap: 'hidden',
     },
   },
@@ -26,6 +28,7 @@ export default defineConfig({
       },
     },
     build: {
+      target: process.env.COPYCAT_LEGACY === '1' ? 'chrome108' : undefined,
       sourcemap: 'hidden',
       rollupOptions: {
         input: 'src/renderer/index.html',

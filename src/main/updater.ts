@@ -25,6 +25,9 @@ export function startAutoUpdates(
   getTray: () => Tray | null,
   getLanguage: () => Language = () => 'ru',
 ): void {
+  // The legacy installer shares the same app identity but cannot run a modern
+  // Electron release. Keep it off the common GitHub update feed entirely.
+  if (Number(process.versions.electron.split('.')[0]) < 23) return;
   // Packaged builds only; a dev run has no update feed to talk to.
   if (!autoUpdater.isUpdaterActive()) return;
 

@@ -269,6 +269,7 @@ interface SettingsDialogProps {
   onFilesExpandedChange?: (expanded: boolean) => void;
   onLanguageChange?: (language: 'ru' | 'en') => void;
   onThemeChange?: (theme: 'light' | 'dark') => void;
+  onLaunchAtStartupChange?: (enabled: boolean) => void;
   onTelemetryChange?: (enabled: boolean) => void;
   onNavReorderStart: () => void;
   categories?: string[];
@@ -284,6 +285,7 @@ export function SettingsDialog({
   onFilesExpandedChange = () => {},
   onLanguageChange = () => {},
   onThemeChange = () => {},
+  onLaunchAtStartupChange = () => {},
   onTelemetryChange = () => {},
   onNavReorderStart,
   categories = [],
@@ -741,15 +743,26 @@ export function SettingsDialog({
           </div>
 
           <div className={formStyles.field}>
-            <span className={formStyles.fieldLabel}>{t('Улучшение приложения')}</span>
-            <label className={clsx(formStyles.field, formStyles.fieldRow)}>
-              <input
-                type="checkbox"
-                checked={settings?.telemetryEnabled ?? false}
-                onChange={(e) => onTelemetryChange(e.target.checked)}
-              />
-              <span>{t('Отправлять отчёты об ошибках')}</span>
-            </label>
+            <span className={formStyles.fieldLabel}>{t('Система')}</span>
+            <div className={styles.systemOptions}>
+              <label className={clsx(formStyles.field, formStyles.fieldRow)}>
+                <input
+                  type="checkbox"
+                  checked={settings?.launchAtStartup ?? false}
+                  disabled={settings?.launchAtStartupAvailable === false}
+                  onChange={(e) => onLaunchAtStartupChange(e.target.checked)}
+                />
+                <span>{t('Запускать с системой')}</span>
+              </label>
+              <label className={clsx(formStyles.field, formStyles.fieldRow)}>
+                <input
+                  type="checkbox"
+                  checked={settings?.telemetryEnabled ?? false}
+                  onChange={(e) => onTelemetryChange(e.target.checked)}
+                />
+                <span>{t('Отправлять отчёты об ошибках')}</span>
+              </label>
+            </div>
           </div>
 
           <div className={clsx(formStyles.dialogActions, formStyles.dialogActionsSplit)}>
