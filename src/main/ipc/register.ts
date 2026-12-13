@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import type { IpcMain } from 'electron';
 import { BrowserWindow, clipboard, dialog, shell } from 'electron';
 import { IPC } from '../../shared/ipc-channels';
@@ -27,6 +26,7 @@ import {
 } from '../../shared/file-kind';
 import { cleanupUnusedPreviews } from '../clipboard/capture-pipeline';
 import { buildCFDropBuffer } from '../clipboard/file-drop';
+import { writeWindowsFilePaths } from '../clipboard/windows-file-clipboard';
 import { encodeFilenamesPboardBuffer } from '../clipboard/mac-pasteboard';
 import {
   handleGetItems,
@@ -51,23 +51,7 @@ import {
 
 function writeFilePathsToClipboard(paths: string[]): void {
   if (process.platform === 'win32') {
-    const result = spawnSync(
-      'powershell.exe',
-      [
-        '-NoLogo',
-        '-NoProfile',
-        '-NonInteractive',
-        '-STA',
-        '-Command',
-        '$paths = ConvertFrom-Json -InputObject $env:COPYCAT_CLIPBOARD_PATHS; Set-Clipboard -LiteralPath $paths',
-      ],
-      {
-        env: { ...process.env, COPYCAT_CLIPBOARD_PATHS: JSON.stringify(paths) },
-        windowsHide: true,
-      },
-    );
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error('PowerShell failed to copy file paths to clipboard');
+    writeWindowsFilePaths(paths);
     return;
   }
 
@@ -106,12 +90,12 @@ function copyItemToClipboard(item: ClipboardItem, markSelfWrite: (hash: string) 
     clipboard.writeText(item.content);
   } else if (item.type === 'file') {
     const paths: string[] = JSON.parse(item.content);
-    markSelfWrite(hashContent(paths.join('|')));
     writeFilePathsToClipboard(paths);
+    markSelfWrite(hashContent(paths.join('|')));
   } else if (item.type === 'image') {
     const paths = [item.content];
-    markSelfWrite(hashContent(paths.join('|')));
     writeFilePathsToClipboard(paths);
+    markSelfWrite(hashContent(paths.join('|')));
   }
 }
 
