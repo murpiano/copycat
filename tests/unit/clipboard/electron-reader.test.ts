@@ -34,17 +34,19 @@ afterEach(() => {
 
 it('reads modern file references ahead of text, preserving Unicode paths', async () => {
   setVersion('45.7.0');
+  const fileUrl = process.platform === 'win32' ? 'file:///C:/tmp/' : 'file:///tmp/';
+  const filePath = process.platform === 'win32' ? 'C:\\tmp\\файл.txt' : '/tmp/файл.txt';
   mockClipboard.read.mockResolvedValue([
     item({
       'text/uri-list':
-        '# files\r\nfile:///tmp/%D1%84%D0%B0%D0%B9%D0%BB.txt\r\nhttps://example.com/ignored',
+        `# files\r\n${fileUrl}%D1%84%D0%B0%D0%B9%D0%BB.txt\r\nhttps://example.com/ignored`,
       'text/plain': 'old text',
     }),
   ]);
   const reader = new ElectronClipboardReader();
   await reader.refresh();
   expect(reader.hasFileDrop()).toBe(true);
-  expect(reader.readFileDropPaths()).toEqual(['/tmp/файл.txt']);
+  expect(reader.readFileDropPaths()).toEqual([filePath]);
   expect(reader.readText()).toBe('');
 });
 

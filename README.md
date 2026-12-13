@@ -50,10 +50,10 @@ Choose the file for your operating system and processor:
 
 | System | Processor | File |
 |---|---|---|
-| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.24.0.exe](https://github.com/murpiano/copycat/releases/download/v0.24.0/Copycat-Setup-0.24.0.exe) |
-| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.24.0.exe](https://github.com/murpiano/copycat/releases/download/v0.24.0/Copycat-Windows7-Setup-0.24.0.exe) |
-| macOS 13 or later | Apple Silicon | [Copycat-0.24.0-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.0/Copycat-0.24.0-arm64.dmg) |
-| macOS 13 or later | Intel | [Copycat-0.24.0-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.0/Copycat-0.24.0-x64.dmg) |
+| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.24.1.exe](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-Setup-0.24.1.exe) |
+| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.24.1.exe](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-Windows7-Setup-0.24.1.exe) |
+| macOS 13 or later | Apple Silicon | [Copycat-0.24.1-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-0.24.1-arm64.dmg) |
+| macOS 13 or later | Intel | [Copycat-0.24.1-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-0.24.1-x64.dmg) |
 
 After downloading, the same files work for online and offline installation. Use the legacy Windows installer for 32-bit PCs; it includes both x86 and x64 builds and does not send diagnostic reports. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
 
