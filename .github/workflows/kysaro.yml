@@ -17,6 +17,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A rewritten tip is not reachable from a branch after checkout. Fetch
+      # the event's previous tip so Kysaro checks before..after, not all history.
+      - name: Fetch previous push tip
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: git fetch --no-tags origin "$BEFORE_SHA"
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
