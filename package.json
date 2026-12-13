@@ -10,7 +10,7 @@
     "build": "electron-vite build",
     "build:legacy": "node scripts/build-legacy.mjs",
     "build:demo": "vite build --config vite.demo.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/typescript-compiler/bin/tsc --noEmit",
     "lint": "eslint src/",
     "format": "prettier --write src/",
     "test": "jest --runInBand",
@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@sentry/electron": "^8.5.0",
-    "better-sqlite3": "^12.11.1",
+    "better-sqlite3": "^13.2.0",
     "clsx": "^2.1.1",
     "electron-updater": "^6.8.11",
     "react": "^19.3.1",
@@ -42,9 +42,10 @@
   "overrides": {
     "tar": "^7.5.23",
     "builder-util-runtime": "^9.7.0",
-    "minimatch": "^11.0.8",
+    "minimatch": "^11.0.10",
     "glob": "^14.0.7",
-    "cross-spawn": "^7.1.2"
+    "cross-spawn": "^7.1.2",
+    "@babel/plugin-transform-runtime": "^7.29.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
@@ -56,10 +57,10 @@
     "@types/node": "^20.16.10",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.72.2",
-    "@typescript-eslint/parser": "^8.72.2",
-    "@vitejs/plugin-react": "^5.2.0",
-    "electron": "^43.8.11",
+    "@typescript-eslint/eslint-plugin": "^8.73.0",
+    "@typescript-eslint/parser": "^8.73.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "eslint": "^10.15.0",
@@ -69,14 +70,15 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "kysaro": "^0.3.0",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.2",
     "prettier": "^3.10.1",
     "ts-jest": "^29.2.5",
     "typescript": "^5.6.3",
     "vite": "^8.3.8",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "typescript-compiler": "npm:typescript@^7.0.2"
   },
   "allowScripts": {
-    "better-sqlite3@12.11.1": true
+    "better-sqlite3@13.2.0": true
   }
 }

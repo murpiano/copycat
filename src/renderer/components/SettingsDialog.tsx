@@ -1,3 +1,4 @@
+import { DIAGNOSTICS_ENABLED } from '../../shared/build-features';
 import {
   useEffect,
   useRef,
@@ -754,14 +755,16 @@ export function SettingsDialog({
                 />
                 <span>{t('Запускать с системой')}</span>
               </label>
-              <label className={clsx(formStyles.field, formStyles.fieldRow)}>
-                <input
-                  type="checkbox"
-                  checked={settings?.telemetryEnabled ?? false}
-                  onChange={(e) => onTelemetryChange(e.target.checked)}
-                />
-                <span>{t('Отправлять отчёты об ошибках')}</span>
-              </label>
+              {DIAGNOSTICS_ENABLED && (
+                <label className={clsx(formStyles.field, formStyles.fieldRow)}>
+                  <input
+                    type="checkbox"
+                    checked={settings?.telemetryEnabled ?? false}
+                    onChange={(e) => onTelemetryChange(e.target.checked)}
+                  />
+                  <span>{t('Отправлять отчёты об ошибках')}</span>
+                </label>
+              )}
             </div>
           </div>
 

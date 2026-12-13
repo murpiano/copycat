@@ -16,8 +16,8 @@ import type { TagsRepo } from '../storage/tags-repo';
 export interface IpcDeps {
   itemsRepo: ItemsRepo;
   tagsRepo: TagsRepo;
-  copyToClipboard: (item: ClipboardItem) => void;
-  pasteActive: (item: ClipboardItem) => void;
+  copyToClipboard: (item: ClipboardItem) => void | Promise<void>;
+  pasteActive: (item: ClipboardItem) => void | Promise<void>;
   readSettings: () => AppSettings;
   applyHotkey: (accelerator: string) => HotkeyResult;
   writeSettings: (input: UpdateSettingsInput) => AppSettings;
@@ -85,13 +85,13 @@ export async function handleHideWindow(deps: IpcDeps): Promise<void> {
 export async function handleCopyItem(deps: IpcDeps, id: number): Promise<void> {
   const item = deps.itemsRepo.getById(id);
   if (!item) return;
-  deps.copyToClipboard(item);
+  await deps.copyToClipboard(item);
 }
 
 export async function handlePasteItem(deps: IpcDeps, id: number): Promise<void> {
   const item = deps.itemsRepo.getById(id);
   if (!item) return;
-  deps.pasteActive(item);
+  await deps.pasteActive(item);
 }
 
 export async function handleToggleStar(deps: IpcDeps, id: number): Promise<void> {

@@ -32,8 +32,12 @@ function setup() {
   const deps: IpcDeps = {
     itemsRepo,
     tagsRepo,
-    copyToClipboard: (item) => copied.push(item),
-    pasteActive: (item) => pasted.push(item),
+    copyToClipboard: (item) => {
+      copied.push(item);
+    },
+    pasteActive: (item) => {
+      pasted.push(item);
+    },
     readSettings: () => ({
       hotkey: 'CommandOrControl+Shift+V',
       categoriesExpanded: false,
@@ -65,8 +69,12 @@ describe('ipc handlers', () => {
       fs.writeFileSync(filePath, 'original');
       const { deps } = setup();
       const created = await handleCreateItem(deps, {
-        title: 'report.pdf', content: filePath, type: 'file', expectedGroup: 'documents',
-        starred: true, tags: ['work'],
+        title: 'report.pdf',
+        content: filePath,
+        type: 'file',
+        expectedGroup: 'documents',
+        starred: true,
+        tags: ['work'],
       });
       expect(created.type).toBe('file');
       expect(created.kind).toBe('document');
@@ -75,9 +83,15 @@ describe('ipc handlers', () => {
       expect(created.starred).toBe(true);
       expect(created.tags).toEqual(['work']);
       expect(fs.readFileSync(filePath, 'utf8')).toBe('original');
-      await expect(handleCreateItem(deps, {
-        title: null, content: filePath, type: 'file', expectedGroup: 'audio', tags: [],
-      })).rejects.toThrow('does not match');
+      await expect(
+        handleCreateItem(deps, {
+          title: null,
+          content: filePath,
+          type: 'file',
+          expectedGroup: 'audio',
+          tags: [],
+        }),
+      ).rejects.toThrow('does not match');
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
@@ -172,4 +186,18 @@ describe('ipc handlers', () => {
     expect(await handleSetHotkey(deps, 'Alt+Space')).toEqual({ ok: true });
     expect(applied).toEqual(['Alt+Space']);
   });
+});
+
+it('waits for clipboard completion and propagates asynchronous write failures', async () => {
+  const { deps, itemsRepo } = setup();
+  const item = itemsRepo.insertItem({ type: 'text', content: 'next', sourceApp: null });
+  let reject!: (error: Error) => void;
+  deps.copyToClipboard = () =>
+    new Promise<void>((_resolve, fail) => {
+      reject = fail;
+    });
+  const copy = handleCopyItem(deps, item.id);
+  const result = expect(copy).rejects.toThrow('clipboard busy');
+  reject(new Error('clipboard busy'));
+  await result;
 });

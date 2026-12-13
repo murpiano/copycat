@@ -6,6 +6,7 @@ export type ClipboardSnapshot =
   | { type: 'svg'; svgBuffer: Buffer; hash: string };
 
 export interface ClipboardReader {
+  refresh?(): Promise<void>;
   hasFileDrop(): boolean;
   hasImage(): boolean;
   readText(): string;
