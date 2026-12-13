@@ -50,13 +50,14 @@ Choose the file for your operating system and processor:
 
 | System | Processor | File |
 |---|---|---|
-| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.22.0.exe](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-Setup-0.22.0.exe) |
-| macOS 12 or later | Apple Silicon | [Copycat-0.22.0-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-0.22.0-arm64.dmg) |
-| macOS 12 or later | Intel | [Copycat-0.22.0-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-0.22.0-x64.dmg) |
+| Windows 10/11 | 32-bit and 64-bit (x86/x64) | [Copycat-Setup-0.23.0.exe](https://github.com/murpiano/copycat/releases/download/v0.23.0/Copycat-Setup-0.23.0.exe) |
+| Windows 7 SP1 (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.23.0.exe](https://github.com/murpiano/copycat/releases/download/v0.23.0/Copycat-Windows7-Setup-0.23.0.exe) |
+| macOS 12 or later | Apple Silicon | [Copycat-0.23.0-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.23.0/Copycat-0.23.0-arm64.dmg) |
+| macOS 12 or later | Intel | [Copycat-0.23.0-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.23.0/Copycat-0.23.0-x64.dmg) |
 
-After downloading, the same files work for online and offline installation. Windows 7 SP1 and combined 32-bit/64-bit Windows installers are in development; they are not included in this release and have not been verified on Windows.
+After downloading, the same files work for online and offline installation. Each Windows installer includes both 32-bit and 64-bit builds. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
 
-**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. Updates install automatically when online.
+**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. Windows 10/11 updates install automatically when online; update Windows 7 manually using its separate installer.
 
 **macOS:** the app is unsigned and not notarized, so macOS may require approval in **Privacy & Security**. The global shortcut needs Accessibility access. Install updates from the latest release; automatic updates are not active on macOS.
 
@@ -83,7 +84,7 @@ Build installers on their target operating system:
 | Windows | `npm run dist:legacy` | Windows 7 SP1 installer in `release/legacy/` |
 | macOS | `npm run dist:mac` | Intel and Apple Silicon packages in `release/` |
 
-The local Windows build configuration targets both 32-bit and 64-bit systems. These changes, including `dist:legacy`, are not yet published; the commands require this development checkout. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
+Both Windows installer commands target 32-bit and 64-bit systems. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
 
 ## System access
 
@@ -100,7 +101,7 @@ Cards and previews are stored locally. The browser demo uses sample data rather 
 
 ## Requirements
 
-The published builds target 64-bit Windows 10/11 and macOS 12 or later (Apple Silicon or Intel). Windows 7 SP1 and 32-bit Windows builds are in development and remain unverified.
+Windows 10/11 (32-bit or 64-bit), or macOS 12 or later (Apple Silicon or Intel). A separate experimental installer targets Windows 7 SP1 (32-bit or 64-bit); runtime compatibility remains unverified.
 
 ## Settings
 
