@@ -40,9 +40,9 @@ jobs:
           npx @sentry/cli releases new "$version"
           npx @sentry/cli sourcemaps upload --release "$version" out/main out/preload out/renderer
           npx @sentry/cli releases finalize "$version"
-      - name: Build Windows 10/11 installer (x64 and x86)
+      - name: Build Windows 10/11 installer (x64)
         run: npx electron-builder --win --publish never
-      - name: Build Windows 7 SP1 installer (x64 and x86)
+      - name: Build legacy Windows installer (x64 and x86)
         run: npm run dist:legacy
       - name: Write installer checksums
         shell: bash

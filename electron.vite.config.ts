@@ -1,8 +1,20 @@
+import path from 'node:path';
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import react from '@vitejs/plugin-react';
 
+const legacy = process.env.COPYCAT_LEGACY === '1';
+const diagnosticsAlias = legacy
+  ? [
+      {
+        find: /^\.\.?\/sentry$/,
+        replacement: path.resolve('src/shared/diagnostics-disabled.ts'),
+      },
+    ]
+  : [];
+
 export default defineConfig({
   main: {
+    resolve: { alias: diagnosticsAlias },
     plugins: [externalizeDepsPlugin()],
     build: {
       target: process.env.COPYCAT_LEGACY === '1' ? 'node16' : undefined,
@@ -20,6 +32,8 @@ export default defineConfig({
     },
   },
   renderer: {
+    resolve: { alias: diagnosticsAlias },
+    define: { __COPYCAT_LEGACY__: JSON.stringify(legacy) },
     root: 'src/renderer',
     plugins: [react()],
     css: {

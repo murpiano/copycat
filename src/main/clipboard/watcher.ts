@@ -26,6 +26,8 @@ function isImagePath(p: string): boolean {
 export type CaptureCallback = (snapshot: ClipboardSnapshot) => void;
 
 export class ClipboardWatcher {
+  private polling = false;
+  private generation = 0;
   private lastHash: string | null = null;
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
@@ -42,10 +44,24 @@ export class ClipboardWatcher {
    * own write for a new external clipboard entry.
    */
   markSelfWrite(hash: string): void {
+    this.generation++;
     this.lastHash = hash;
   }
 
-  pollOnce(): void {
+  async pollOnce(): Promise<void> {
+    if (this.polling) return;
+    this.polling = true;
+    const generation = this.generation;
+    try {
+      await this.reader.refresh?.();
+      if (generation !== this.generation) return;
+      this.captureOnce();
+    } finally {
+      this.polling = false;
+    }
+  }
+
+  private captureOnce(): void {
     // Copycat copies image entries as file references so they can be pasted
     // into Explorer. Skip those references before image promotion changes the
     // clipboard hash from the stored path to the image bytes.
@@ -80,10 +96,15 @@ export class ClipboardWatcher {
 
   start(): void {
     if (this.intervalId) return;
-    this.intervalId = setInterval(() => this.pollOnce(), this.pollMs);
+    this.intervalId = setInterval(() => {
+      // A temporarily unavailable clipboard must not stop later polls or
+      // produce an unhandled rejection in Electron's main process.
+      void this.pollOnce().catch(() => {});
+    }, this.pollMs);
   }
 
   stop(): void {
+    this.generation++;
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;

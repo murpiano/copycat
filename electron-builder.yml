@@ -23,7 +23,7 @@ publish:
 win:
   target:
     - target: nsis
-      arch: [x64, ia32]
+      arch: [x64]
   icon: resources/logo/copycat-logo.ico
   artifactName: Copycat-Setup-${version}.${ext}
 mac:

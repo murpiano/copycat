@@ -18,11 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # audit-level=critical for now, not high: the 7 high findings are all Electron's own
-      # advisories, fixed only by the major Electron 32 -> 45 upgrade tracked separately in
-      # murpiano-dx's BACKLOG.md. Raise this to --audit-level=high once that upgrade lands.
+      # Remaining high advisories affect packaging tools; runtime dependencies
+      # and the legacy package are audited separately at high severity.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --audit-level=critical
-      - run: npm audit --prefix legacy --audit-level=critical
+      - run: npm audit --prefix legacy --audit-level=high
 
   checks:
     if: github.event_name != 'schedule'

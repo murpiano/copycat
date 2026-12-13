@@ -50,14 +50,14 @@ Choose the file for your operating system and processor:
 
 | System | Processor | File |
 |---|---|---|
-| Windows 10/11 | 32-bit and 64-bit (x86/x64) | [Copycat-Setup-0.23.2.exe](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-Setup-0.23.2.exe) |
-| Windows 7 SP1 (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.23.2.exe](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-Windows7-Setup-0.23.2.exe) |
+| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.23.2.exe](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-Setup-0.23.2.exe) |
+| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.23.2.exe](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-Windows7-Setup-0.23.2.exe) |
 | macOS 12 or later | Apple Silicon | [Copycat-0.23.2-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-0.23.2-arm64.dmg) |
 | macOS 12 or later | Intel | [Copycat-0.23.2-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.23.2/Copycat-0.23.2-x64.dmg) |
 
-After downloading, the same files work for online and offline installation. Each Windows installer includes both 32-bit and 64-bit builds. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
+After downloading, the same files work for online and offline installation. Use the legacy Windows installer for 32-bit PCs; it includes both x86 and x64 builds. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
 
-**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. Windows 10/11 updates install automatically when online; update Windows 7 manually using its separate installer.
+**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. The main Windows installer supports automatic updates when online; update legacy installations manually using their separate installer.
 
 **macOS:** the app is unsigned and not notarized, so macOS may require approval in **Privacy & Security**. The global shortcut needs Accessibility access. Install updates from the latest release; automatic updates are not active on macOS.
 

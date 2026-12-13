@@ -1,5 +1,12 @@
+import { pathToFileURL } from 'node:url';
 import type { IpcMain } from 'electron';
-import { BrowserWindow, clipboard, dialog, shell } from 'electron';
+import {
+  BrowserWindow,
+  clipboard,
+  ClipboardItem as NativeClipboardItem,
+  dialog,
+  shell,
+} from 'electron';
 import { IPC } from '../../shared/ipc-channels';
 import type {
   AppSettings,
@@ -49,7 +56,16 @@ import {
   type IpcDeps,
 } from './handlers';
 
-function writeFilePathsToClipboard(paths: string[]): void {
+async function writeFilePathsToClipboard(paths: string[]): Promise<void> {
+  if (Number(process.versions.electron?.split('.')[0]) >= 45) {
+    await clipboard.write([
+      new NativeClipboardItem({
+        'text/uri-list': paths.map((path) => pathToFileURL(path).href).join('\r\n'),
+      }),
+    ]);
+    return;
+  }
+  const legacy = clipboard as unknown as { writeBuffer(format: string, value: Buffer): void };
   if (process.platform === 'win32') {
     writeWindowsFilePaths(paths);
     return;
@@ -58,11 +74,11 @@ function writeFilePathsToClipboard(paths: string[]): void {
   if (process.platform === 'darwin') {
     // Finder reads a file list off the pasteboard from this legacy format; see
     // mac-pasteboard.ts for why there is no higher-level Electron API for it.
-    clipboard.writeBuffer('NSFilenamesPboardType', encodeFilenamesPboardBuffer(paths));
+    legacy.writeBuffer('NSFilenamesPboardType', encodeFilenamesPboardBuffer(paths));
     return;
   }
 
-  clipboard.writeBuffer('CF_HDROP', buildCFDropBuffer(paths));
+  legacy.writeBuffer('CF_HDROP', buildCFDropBuffer(paths));
 }
 
 export interface RegisterIpcDeps {
@@ -84,23 +100,26 @@ export interface RegisterIpcDeps {
   refreshLocations?: () => void;
 }
 
-function copyItemToClipboard(item: ClipboardItem, markSelfWrite: (hash: string) => void): void {
+async function copyItemToClipboard(
+  item: ClipboardItem,
+  markSelfWrite: (hash: string) => void,
+): Promise<void> {
   if (item.type === 'text') {
+    await clipboard.writeText(item.content);
     markSelfWrite(hashContent(item.content));
-    clipboard.writeText(item.content);
   } else if (item.type === 'file') {
     const paths: string[] = JSON.parse(item.content);
-    writeFilePathsToClipboard(paths);
+    await writeFilePathsToClipboard(paths);
     markSelfWrite(hashContent(paths.join('|')));
   } else if (item.type === 'image') {
     const paths = [item.content];
-    writeFilePathsToClipboard(paths);
+    await writeFilePathsToClipboard(paths);
     markSelfWrite(hashContent(paths.join('|')));
   }
 }
 
 export function registerIpcHandlers(ipcMain: IpcMain, deps: RegisterIpcDeps): void {
-  const copyToClipboard = (item: ClipboardItem): void =>
+  const copyToClipboard = (item: ClipboardItem): Promise<void> =>
     copyItemToClipboard(item, deps.markSelfWrite);
   const ipcDeps: IpcDeps = {
     itemsRepo: deps.itemsRepo,
