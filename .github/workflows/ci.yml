@@ -22,6 +22,7 @@ jobs:
       # advisories, fixed only by the major Electron 32 -> 45 upgrade tracked separately in
       # murpiano-dx's BACKLOG.md. Raise this to --audit-level=high once that upgrade lands.
       - run: npm audit --audit-level=critical
+      - run: npm audit --prefix legacy --audit-level=critical
 
   checks:
     if: github.event_name != 'schedule'
@@ -45,3 +46,17 @@ jobs:
       # Packaging is what the release workflow does with these bundles; a
       # broken build must fail here, not at tag time.
       - run: npm run build
+
+  windows-installers:
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --win --publish never
+      - run: npm run dist:legacy

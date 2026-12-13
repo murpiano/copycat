@@ -95,10 +95,14 @@ export interface AppSettings {
   windowBounds: WindowBounds | null;
   /** Opt-in: sends crash/error reports to Sentry. Off until the user turns it on. */
   telemetryEnabled?: boolean;
+  /** Current operating-system login item state (browser demo keeps its own value). */
+  launchAtStartup?: boolean;
+  /** False when the current build cannot manage operating-system login items. */
+  launchAtStartupAvailable?: boolean;
 }
 
 /** Any subset of the settings; omitted keys keep their stored value. */
-export type UpdateSettingsInput = Partial<Omit<AppSettings, 'hotkey'>>;
+export type UpdateSettingsInput = Partial<Omit<AppSettings, 'hotkey' | 'launchAtStartupAvailable'>>;
 
 export interface HotkeyResult {
   ok: boolean;

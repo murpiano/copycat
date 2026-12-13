@@ -4,6 +4,7 @@ out-demo/
 dist/
 *.log
 release/
+build/legacy/
 test-results/
 playwright-report/
 .kysaro/*.md

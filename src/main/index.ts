@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { app, dialog, globalShortcut, ipcMain, Tray } from 'electron';
 
+// The legacy package has a distinct npm name to keep its dependency lock
+// separate, but both installers must use the same settings and history path.
+if (Number(process.versions.electron.split('.')[0]) < 23) app.setName('copycat');
+
 // Prevent Chromium from suspending the renderer GPU process when the window is
 // hidden. Without this, re-showing after hide can produce a solid black frame
 // on Windows until the next paint cycle completes.
@@ -56,6 +60,20 @@ app
 
     const userDataDir = app.getPath('userData');
     const settingsStore = createSettingsStore(path.join(userDataDir, 'settings.json'));
+    const launchAtStartupAvailable =
+      app.isPackaged && (process.platform === 'win32' || process.platform === 'darwin');
+    const readSettings = () => {
+      const loginItem = launchAtStartupAvailable ? app.getLoginItemSettings() : null;
+      return {
+        ...settingsStore.get(),
+        launchAtStartup: loginItem
+          ? process.platform === 'win32'
+            ? (loginItem.executableWillLaunchAtLogin ?? loginItem.openAtLogin)
+            : loginItem.openAtLogin
+          : false,
+        launchAtStartupAvailable,
+      };
+    };
     getConsent = () => settingsStore.get().telemetryEnabled ?? false;
     const db = createDb(path.join(userDataDir, 'db.sqlite'));
     const tagsRepo = createTagsRepo(db);
@@ -115,18 +133,22 @@ app
       previewsDir: path.join(userDataDir, 'previews'),
       refreshLocations: () => locationTracker.refresh(),
       markSelfWrite: (hash) => watcher.markSelfWrite(hash),
-      readSettings: () => settingsStore.get(),
+      readSettings,
       setHotkeyCapture: (capturing) => {
         hotkeyCaptureActive = capturing;
       },
       writeSettings: (input) => {
+        if (input.launchAtStartup !== undefined) {
+          if (!launchAtStartupAvailable) throw new Error('Login item settings are unavailable');
+          app.setLoginItemSettings({ openAtLogin: input.launchAtStartup });
+        }
         const next = settingsStore.update(input);
         if (tray && input.language !== undefined) {
           const language = next.language === 'en' ? 'en' : 'ru';
           updateTrayMenu(tray, trayCallbacks, language, paused);
           refreshUpdateTooltip(tray, language);
         }
-        return next;
+        return { ...next, ...readSettings() };
       },
       hideWindow: () => hideWindow(win),
       applyHotkey: (accelerator) => {

@@ -1,0 +1,26 @@
+appId: com.copycat.app
+productName: Copycat
+electronVersion: 22.3.27
+directories:
+  output: ../../release/legacy
+files:
+  - out/**/*
+  - resources/**/*
+  - '!out/**/*.map'
+  - '!resources/murpiano-signature.gif'
+win:
+  target:
+    - target: nsis
+      arch: [x64, ia32]
+  icon: resources/logo/copycat-logo.ico
+  artifactName: Copycat-Windows7-Setup-${version}.${ext}
+nsis:
+  installerSidebar: resources/logo/installer-sidebar.bmp
+  installerIcon: resources/logo/copycat-logo.ico
+  uninstallerIcon: resources/logo/copycat-logo.ico
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Copycat

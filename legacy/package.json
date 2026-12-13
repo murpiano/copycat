@@ -1,0 +1,17 @@
+{
+  "name": "copycat-legacy",
+  "version": "0.4.17",
+  "private": true,
+  "description": "Clipboard history manager",
+  "author": "murpiano",
+  "main": "out/main/index.js",
+  "dependencies": {
+    "@sentry/electron": "5.12.0",
+    "better-sqlite3": "8.7.0",
+    "clsx": "2.1.1",
+    "electron-updater": "6.8.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  }
+}

@@ -1,115 +1,122 @@
 <h1><img src="docs/logo.png" width="48" valign="middle"> Copycat</h1>
 
----
-
 <p>
-  <img src="docs/screenshot-1.png" width="680">
-  <img src="docs/screenshot-2.png" width="680">
+  <img src="docs/screenshot-1.png" width="100%" alt="Copycat clipboard history in the dark theme">
 </p>
 
 ---
 
-Copycat is a clipboard history manager for Windows and macOS. Built on Electron, React, and SQLite.
+Copycat keeps copied text, images, and file references close at hand on Windows and macOS.
 
 [![CI](https://github.com/murpiano/copycat/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/copycat/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/murpiano/copycat?color=informational)](https://github.com/murpiano/copycat/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-**[Download for Windows and macOS](https://github.com/murpiano/copycat/releases/latest)**
+[Download](https://github.com/murpiano/copycat/releases/latest)&emsp;[Demo](https://murpiano.github.io/copycat/)
 
-[What you can do](#what-you-can-do) · [Install](#install) · [How it works](#how-it-works) · [Run locally](#run-locally) · [Where things live](#where-things-live) · [Rough edges](#rough-edges)
-
-First run creates its own SQLite database and settings under the Electron user-data folder; nothing leaves the machine except the GitHub release feed used for auto-updates.
+[What you can do](#what-you-can-do)&emsp;[Install](#install)&emsp;[For developers](#for-developers)&emsp;[System access](#system-access)&emsp;[Settings](#settings)&emsp;[Rough edges](#rough-edges)
 
 ## What you can do
 
-Copycat sits in the system tray and keeps a running history of everything you copy – text, images, and file or folder references – reachable from anywhere with a global hotkey (`Ctrl+F1` by default, rebindable). Cards can be starred, filed into categories, dragged into a custom order, searched, renamed, and reopened or re-copied straight from the grid. Text entries are capped at 200,000 characters; history keeps the most recent 1,000 non-starred cards and prunes older ones automatically, while starred cards are never pruned. File and folder cards keep tracking their target: moving one into a folder Copycat already watches relinks it automatically, and a manual "locate" picker covers everything else. The interface is available in Russian and English, in a light and a dark theme.
+Press the global shortcut (`Ctrl+F1` on Windows, `Command+F1` on macOS) to open your clipboard history, then search, star, categorize, reorder, rename, reopen, copy, or paste a card. Copycat captures text, images, and references to files and folders; you can also create a card yourself. Text cards accept up to 200,000 characters, and the 1,000 most recent non-starred cards are kept automatically while starred cards remain until you remove them. If a linked file moves, Copycat can find it again in a watched folder or let you select its new location. Choose Russian or English and a light or dark theme in Settings.
 
-## Install
+## Screenshots
 
-### Windows
-
-Download `Copycat-Setup-<version>.exe` and run it. The installer is per-user – no administrator prompt – and lets you pick the install folder; it creates a desktop shortcut and a Start menu entry. The build is not code-signed, so SmartScreen shows "Windows protected your PC" on first run: choose **More info**, then **Run anyway**.
-
-### macOS
-
-Two builds are published per release – `Copycat-<version>-arm64.dmg` for Apple Silicon and `Copycat-<version>-x64.dmg` for Intel. Open the `.dmg` and drag Copycat into Applications. The app is unsigned and not notarized, so Gatekeeper blocks a plain double-click the first time: right-click the app, choose **Open**, then confirm.
-
-### Updates
-
-On Windows, Copycat checks the GitHub release feed at launch and once an hour after that, downloads a new version in the background without interrupting you, and installs it the next time the app quits – a pending update shows only in the tray tooltip. On macOS, auto-update needs a signed and notarized build, so it does not run: install a new version by downloading the `.dmg` again.
+<p>
+  <img src="docs/screenshot-2.png" width="100%" alt="Copycat clipboard history in the light theme">
+</p>
 
 ## How it works
 
-### Capture pipeline
+### Clipboard capture
 
-Every clipboard change is picked up once in `src/main/clipboard` (`watcher.ts` polls the system clipboard, `capture-pipeline.ts` classifies the snapshot as text, file paths, or an image), written to SQLite through `src/main/storage/items-repo.ts`, and the history is pruned back to the retention limit.
+`src/main/clipboard/watcher.ts` checks for clipboard changes, and `capture-pipeline.ts` stores distinct text, images, and file references. `src/main/storage/items-repo.ts` prunes older non-starred cards at the retention limit; starred cards are exempt, so their stored previews can continue to grow.
 
-### Storage
+### File links
 
-A `better-sqlite3` database lives under the app's user-data folder. Clipboard images that have no file of their own (screenshots, pasted bitmaps) are saved once as PNGs under `previews/`; a downscaled 480px thumbnail is generated alongside for the grid, while the first full-resolution copy stays untouched for paste, copy, and the expanded view.
+`src/main/files/location-tracker.ts` watches folders containing linked cards and runs a periodic safety sweep. It can relink a moved file when the destination is already watched; otherwise the card needs the manual locate action.
 
-### Clipboard file paths, per platform
+### App data and interface
 
-Writing file references onto the system clipboard (so they can be pasted into Explorer/Finder) and reading them back use the native formats each OS actually understands: Windows goes through PowerShell's `Set-Clipboard` and the `CF_HDROP`/`FileNameW` formats (`src/main/clipboard/file-drop.ts`); macOS writes and reads Finder's legacy `NSFilenamesPboardType`, a binary-plist-encoded path array built and parsed by hand in `src/main/clipboard/mac-pasteboard.ts`, since Electron has no higher-level API for it.
+`src/main/storage/db.ts` owns the SQLite history, while generated image previews live beside it in the app's user-data folder. `src/preload/index.ts` exposes a narrow IPC surface to the React interface; the browser demo substitutes sample cards and does not access the operating-system clipboard or files.
 
-### File link tracking
+## Install
 
-`src/main/files/location-tracker.ts` watches the folders that currently hold a file or folder card (plain `fs.watch`, no extra dependency) plus a 60-second safety sweep. A file moved into a folder Copycat is already watching gets relinked automatically by matching name and kind; anything moved elsewhere is flagged "not found" with a manual relink action.
+[Download](https://github.com/murpiano/copycat/releases/latest)
 
-### Renderer and IPC
+### For users
 
-The React UI talks to the main process only through the `contextBridge` surface in `src/preload`, exposed as `window.copycat` and backed by a Zustand store (`src/renderer/store/useClipboardStore.ts`). The card grid is row-virtualized, so a long history doesn't mount every card at once. Copycat has no network API; the two processes exchange everything over the channels declared in `src/shared/ipc-channels.ts`.
+Choose the file for your operating system and processor:
 
-| Channel | Direction | Purpose |
-| --- | --- | --- |
-| `get-items` | renderer → main | Fetch the card list for the current view or search |
-| `create-item` | renderer → main | Add a manually typed or picked card |
-| `open-item` / `copy-item` / `paste-item` | renderer → main | Open a card's source, or put it back on the system clipboard |
-| `relink-item` | renderer → main | Point a "not found" card at a new path |
-| `item-added` / `items-changed` | main → renderer | Push a new capture, or a background change such as an auto-relink |
+| System | Processor | File |
+|---|---|---|
+| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.22.0.exe](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-Setup-0.22.0.exe) |
+| macOS 12 or later | Apple Silicon | [Copycat-0.22.0-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-0.22.0-arm64.dmg) |
+| macOS 12 or later | Intel | [Copycat-0.22.0-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.22.0/Copycat-0.22.0-x64.dmg) |
 
-## Run locally
+After downloading, the same files work for online and offline installation. Windows 7 SP1 and combined 32-bit/64-bit Windows installers are in development; they are not included in this release and have not been verified on Windows.
+
+**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. Updates install automatically when online.
+
+**macOS:** the app is unsigned and not notarized, so macOS may require approval in **Privacy & Security**. The global shortcut needs Accessibility access. Install updates from the latest release; automatic updates are not active on macOS.
+
+**Uninstall:** on Windows, remove Copycat through **Installed apps**. On macOS, move Copycat from Applications to the Trash. History and settings remain in `%APPDATA%\copycat` on Windows or `~/Library/Application Support/copycat` on macOS; remove that folder separately if you want to delete them.
+
+### For developers
+
+Requires Node.js 22 and npm. The installer builder is included in the project's npm dependencies.
 
 ```bash
 git clone https://github.com/murpiano/copycat.git
 cd copycat
-npm install
-
-npm run dev       # electron-vite dev server with hot reload
-npm test          # jest unit tests (main process + renderer)
-npm run typecheck # tsc --noEmit
-npm run build     # electron-vite production build
+npm ci
+npm run build
 ```
 
-Needs Node 22 – `better-sqlite3` ships a prebuilt binary for that ABI, so `npm install` needs no C++ toolchain.
+Run `npm run dev` to start the app during development. The Electron bundles are written to `out/`.
 
-Packaging runs on the target OS only: `npm run dist` builds the Windows NSIS installer and must run on Windows, `npm run dist:mac` builds the Apple Silicon and Intel `.dmg`/`.zip` files and must run on macOS. There is no single universal macOS binary – see Rough edges.
+Build installers on their target operating system:
 
-Unit tests under `tests/unit` cover storage, IPC handlers, and renderer components; `tests/e2e` drives the built renderer with Playwright (`npm run test:e2e`). `.github/workflows/ci.yml` runs `typecheck` and the unit suite on every push and pull request to `master`. A successful CI run there triggers `.github/workflows/release.yml`, which reads Conventional Commit messages since the last tag to cut a GitHub release; `.github/workflows/windows-release.yml` and `.github/workflows/macos-release.yml` then each build and attach their platform's installer.
+| Build host | Command | Output |
+|---|---|---|
+| Windows | `npm run dist` | Windows 10/11 installer in `release/` |
+| Windows | `npm run dist:legacy` | Windows 7 SP1 installer in `release/legacy/` |
+| macOS | `npm run dist:mac` | Intel and Apple Silicon packages in `release/` |
 
-## Where things live
+The local Windows build configuration targets both 32-bit and 64-bit systems. These changes, including `dist:legacy`, are not yet published; the commands require this development checkout. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
 
-```text
-src/
-├── main/        Electron main process: clipboard capture, SQLite storage,
-│                file-link tracking, IPC handlers, tray, hotkey, auto-update
-├── preload/     contextBridge surface exposed to the renderer as window.copycat
-├── renderer/    React UI – components, the Zustand store, i18n
-├── demo/        Browser-only build with mock data, published to GitHub Pages
-└── shared/      Types, IPC channel names, and config used by both processes
-```
+## System access
 
-Tests mirror this layout under `tests/unit/{main,clipboard,ipc,storage,renderer,shared}`; `tests/e2e` holds the Playwright suite.
+| What it touches | Why |
+|---|---|
+| Clipboard and global hotkey | Reads clipboard changes while running; the configured shortcut opens the window. Copy and paste actions write a selected card back to the clipboard. |
+| Linked files and folders | Opens a file picker when you add or relink a card, reads linked images for previews, and watches containing folders for moves. |
+| App data | Writes history, settings, and generated image previews to the current user's data folder. |
+| Login items | When you enable **Launch at startup**, registers Copycat to start at sign-in on Windows or macOS. |
+| Network | Checks GitHub Releases for updates; sends crash reports to Sentry only after you enable them in Settings. |
+| Windows PowerShell | Starts `powershell.exe` when placing file references on the Windows clipboard for paste into other apps. |
+
+Cards and previews are stored locally. The browser demo uses sample data rather than your clipboard history.
+
+## Requirements
+
+The published builds target 64-bit Windows 10/11 and macOS 12 or later (Apple Silicon or Intel). Windows 7 SP1 and 32-bit Windows builds are in development and remain unverified.
+
+## Settings
+
+| What | Where |
+|---|---|
+| Windows settings and history | `%APPDATA%\copycat\settings.json` and `%APPDATA%\copycat\db.sqlite` |
+| Windows generated previews | `%APPDATA%\copycat\previews\` |
+| macOS settings and history | `~/Library/Application Support/copycat/settings.json` and `~/Library/Application Support/copycat/db.sqlite` |
+| macOS generated previews | `~/Library/Application Support/copycat/previews/` |
 
 ## Rough edges
 
-- History keeps at most 1,000 non-starred cards; starred cards are never pruned, so starring many screenshots grows `previews/` without a cap.
-- Automatic file/folder relinking only works when the new location is a folder Copycat is already watching (i.e. it holds another tracked card); a move anywhere else needs the manual "locate" action.
-- Drag-to-reorder disables grid virtualization for that view, so a very large starred or category list renders in full while reordering.
-- Neither build is code-signed: Windows shows a SmartScreen warning on first run, macOS needs the right-click → Open bypass, and auto-update does not work on macOS at all.
-- macOS ships as two separate `.dmg`s (Apple Silicon and Intel) rather than one universal binary: electron-builder's universal-merge step silently produces nothing on this project (a known, unresolved upstream issue), so building per-arch avoids it instead of working around it.
-- Copying files to the clipboard on macOS writes Finder's legacy bplist-based format by hand (see "Clipboard file paths, per platform" above); it round-trips against an independent plist implementation in tests, but hasn't been confirmed against real Finder paste behavior on physical hardware.
+- Starred cards are not pruned, so a large collection of starred screenshots can grow the preview folder without a size cap.
+- Automatic relinking finds moves only into folders Copycat already watches; other moves need the manual locate action.
+- Reordering a very large starred or category view temporarily renders every card instead of using grid virtualization.
+- macOS file clipboard support uses Finder's legacy path format. Its encoder and decoder have tests, but physical Finder paste has not been verified.
 
 ---
 
