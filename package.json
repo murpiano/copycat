@@ -50,7 +50,7 @@
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "@sentry/cli": "^3.8.2",
-    "@testing-library/jest-dom": "^6.5.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.1",
     "@types/better-sqlite3": "^7.6.11",
     "@types/jest": "^30.0.0",
