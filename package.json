@@ -52,7 +52,7 @@
     "@sentry/cli": "^3.8.2",
     "@testing-library/jest-dom": "^6.5.0",
     "@testing-library/react": "^16.0.1",
-    "@types/better-sqlite3": "^7.6.11",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.16.10",
     "@types/react": "^19.3.0",
