@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC } from '../shared/ipc-channels';
+import { toLocalFileUrl } from '../shared/local-file-url';
 import type {
   ClipboardItem,
   CopycatAPI,
@@ -10,22 +11,6 @@ import type {
   UpdateSettingsInput,
   ClearHistoryInput,
 } from '../shared/types';
-
-function toFileUrl(filePath: string): string {
-  const normalized = filePath.replaceAll('\\', '/');
-  const windowsDrive = normalized.match(/^[A-Za-z]:/);
-  const pathPart = (windowsDrive ? normalized.slice(2) : normalized).replace(/^\/+/, '');
-  const encodedPath = pathPart
-    .split('/')
-    .filter(Boolean)
-    .map((part) => encodeURIComponent(part))
-    .join('/');
-  // Use local-file:// (custom privileged scheme) instead of file:// to avoid
-  // Chromium's cross-scheme block when loading images from an app:// origin.
-  // On Windows: local-file://c/Users/... (drive letter becomes the host).
-  const host = windowsDrive ? normalized.slice(0, 1).toLowerCase() : '';
-  return `local-file://${host}/${encodedPath}`;
-}
 
 const api: CopycatAPI = {
   getItems: (query: GetItemsQuery) => ipcRenderer.invoke(IPC.GET_ITEMS, query),
@@ -56,7 +41,7 @@ const api: CopycatAPI = {
     ipcRenderer.on(IPC.HOTKEY_CAPTURE_CANCELED, listener);
     return () => ipcRenderer.removeListener(IPC.HOTKEY_CAPTURE_CANCELED, listener);
   },
-  toFileUrl,
+  toFileUrl: toLocalFileUrl,
   updateSettings: (input: UpdateSettingsInput) => ipcRenderer.invoke(IPC.UPDATE_SETTINGS, input),
   hideWindow: () => ipcRenderer.invoke(IPC.HIDE_WINDOW),
   onWindowShown: (cb: () => void) => {
