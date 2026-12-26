@@ -50,10 +50,10 @@ Choose the file for your operating system and processor:
 
 | System | Processor | File |
 |---|---|---|
-| Windows 10/11 | 64-bit (x64) | [Copycat-Setup-0.24.1.exe](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-Setup-0.24.1.exe) |
-| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup-0.24.1.exe](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-Windows7-Setup-0.24.1.exe) |
-| macOS 13 or later | Apple Silicon | [Copycat-0.24.1-arm64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-0.24.1-arm64.dmg) |
-| macOS 13 or later | Intel | [Copycat-0.24.1-x64.dmg](https://github.com/murpiano/copycat/releases/download/v0.24.1/Copycat-0.24.1-x64.dmg) |
+| Windows 10/11 | 64-bit (x64) | [Copycat-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Setup.exe) |
+| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Windows7-Setup.exe) |
+| macOS 13 or later | Apple Silicon | [Copycat-arm64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-arm64.dmg) |
+| macOS 13 or later | Intel | [Copycat-x64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-x64.dmg) |
 
 After downloading, the same files work for online and offline installation. Use the legacy Windows installer for 32-bit PCs; it includes both x86 and x64 builds and does not send diagnostic reports. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
 
@@ -84,7 +84,7 @@ Build installers on their target operating system:
 | Windows | `npm run dist:legacy` | Windows 7 SP1 installer in `release/legacy/` |
 | macOS | `npm run dist:mac` | Intel and Apple Silicon packages in `release/` |
 
-Both Windows installer commands target 32-bit and 64-bit systems. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
+The main Windows installer targets x64; the legacy installer includes x86 and x64. Published filenames stay the same between releases; the links above always download the latest stable version. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
 
 ## System access
 

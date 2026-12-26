@@ -25,7 +25,7 @@ win:
     - target: nsis
       arch: [x64]
   icon: resources/logo/copycat-logo.ico
-  artifactName: Copycat-Setup-${version}.${ext}
+  artifactName: Copycat-Setup.${ext}
 mac:
   # Separate per-arch builds, not a single "universal" binary: electron-builder's
   # universal merge step (via @electron/universal) silently stops partway through
@@ -39,7 +39,7 @@ mac:
       arch: [x64, arm64]
   icon: resources/logo/copycat-logo.png
   category: public.app-category.utilities
-  artifactName: Copycat-${version}-${arch}.${ext}
+  artifactName: Copycat-${arch}.${ext}
   # No Apple Developer ID yet: ship unsigned rather than have electron-builder
   # try (and fail) ad-hoc signing. Users open an unsigned .app via
   # right-click > Open the first time; auto-update needs a signed/notarized

@@ -13,7 +13,7 @@ win:
     - target: nsis
       arch: [x64, ia32]
   icon: resources/logo/copycat-logo.ico
-  artifactName: Copycat-Windows7-Setup-${version}.${ext}
+  artifactName: Copycat-Windows7-Setup.${ext}
 nsis:
   installerSidebar: resources/logo/installer-sidebar.bmp
   installerIcon: resources/logo/copycat-logo.ico
