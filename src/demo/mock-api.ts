@@ -299,7 +299,9 @@ export function createMockApi(): CopycatAPI {
     },
 
     openExternal(url: string) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+      // Same-tab navigation also works after the signature's click animation;
+      // opening a popup at that point can be blocked by the browser.
+      window.location.assign(url);
       return Promise.resolve();
     },
   };
