@@ -1,11 +1,5 @@
 import { DIAGNOSTICS_ENABLED } from '../../shared/build-features';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { clsx } from 'clsx';
 import type { AppSettings, ClearHistoryInput, ClearHistoryScope } from '../../shared/types';
 import { DEFAULT_FILE_SECTION_ORDER, type FileGroup } from '../../shared/file-kind';
@@ -31,18 +25,12 @@ function MurpianoSignature() {
     return attachMurpianoSignature(sig);
   }, []);
 
-  function open(event: ReactMouseEvent) {
-    event.preventDefault();
-    void window.copycat.openExternal(MURPIANO_URL);
-  }
-
   return (
     <span className="mp-signature-zone">
       <a
         ref={rootRef}
         className="mp-signature"
         href={MURPIANO_URL}
-        onClick={open}
         aria-label="Authored by murpiano — GitHub profile"
       >
         <span className="mp-signature__glow" aria-hidden="true" />
@@ -53,6 +41,27 @@ function MurpianoSignature() {
             <span className="mp-signature__contact" aria-hidden="true" />
           </span>
         </span>
+        <svg
+          className="mp-signature__imprint"
+          viewBox="0 0 24 30"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M10 1.5C8.7 1.5 8 2.5 8 4v11l-2-2.5c-1-1.3-2.6-1.3-3.5-.3-.8.9-.8 2.1-.1 3.2l6.5 10.9c.7 1.1 1.8 1.7 3.2 1.7h6.5c2.3 0 3.4-1.9 3.4-4.2V14c0-1.5-1.4-2.4-2.8-1.9-.5-1.9-2.4-2.6-3.8-1.4-.7-1.3-2.1-1.7-3.4-.9V4c0-1.5-.7-2.5-2-2.5Z"
+            fill="#fff"
+            stroke="#111"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12 10v6m3.4-5.3V16m3.8-3.9V17"
+            fill="none"
+            stroke="#111"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </svg>
         <svg
           className="mp-signature__mark"
           viewBox="0 0 240 275"

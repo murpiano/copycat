@@ -25,26 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cleanup:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Delete old deployments
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Filter via the query string: `gh api -f` would turn this into a
-          # POST, i.e. an attempt to create a deployment (HTTP 422).
-          ids=$(gh api --paginate --jq '.[].id' \
-            "repos/${{ github.repository }}/deployments?environment=github-pages&per_page=100")
-          for id in $ids; do
-            gh api "repos/${{ github.repository }}/deployments/$id/statuses" \
-              -X POST -f state=inactive 2>/dev/null || true
-            gh api "repos/${{ github.repository }}/deployments/$id" \
-              -X DELETE 2>/dev/null || true
-          done
-
   build:
-    needs: cleanup
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -54,6 +35,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:demo
+      - name: Stamp deployed revision
+        run: printf '%s' "$GITHUB_SHA" > out-demo/deployment-sha.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -61,6 +44,8 @@ jobs:
 
   deploy:
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -68,3 +53,39 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  cleanup:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify published revision
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            revision=$(curl --fail --silent --show-error --location \
+              "${PAGE_URL}deployment-sha.txt?revision=$GITHUB_SHA" || true)
+            if [ "$revision" = "$GITHUB_SHA" ]; then
+              curl --fail --silent --show-error --location "$PAGE_URL" | grep -q '<title>'
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Published revision did not match; retaining deployments.' >&2
+          exit 1
+      - name: Retain only the current Pages deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/${{ github.repository }}/deployments"
+          deployments=$(gh api -X GET --paginate --slurp "$endpoint?environment=github-pages&per_page=100" | jq 'add')
+          current=$(jq -r '[.[] | select(.sha == env.GITHUB_SHA)] | first | .id // empty' <<< "$deployments")
+          [ -n "$current" ] || { echo 'Current deployment not found.' >&2; exit 1; }
+          state=$(gh api -X GET "$endpoint/$current/statuses" --jq '.[0].state')
+          [ "$state" = success ] || { echo 'Current deployment is not successful.' >&2; exit 1; }
+          for id in $(jq -r --arg current "$current" '.[] | select((.id | tostring) != $current) | .id' <<< "$deployments"); do
+            gh api -X POST "$endpoint/$id/statuses" -f state=inactive
+            gh api -X DELETE "$endpoint/$id"
+          done
