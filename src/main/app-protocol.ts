@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { net, protocol } from 'electron';
+import { localFileUrlToPath } from '../shared/local-file-url';
 
 const legacyProtocol = Number(process.versions.electron.split('.')[0]) < 25;
 
@@ -63,20 +64,12 @@ export function registerAppProtocol(): void {
 export function registerLocalFileProtocol(): void {
   if (legacyProtocol) {
     protocol.registerFileProtocol(LOCAL_FILE_SCHEME, (request, callback) => {
-      const url = new URL(request.url);
-      const host = url.hostname;
-      const pathname = decodeURIComponent(url.pathname);
-      callback(path.normalize(host ? `${host}:${pathname}` : pathname));
+      callback(path.normalize(localFileUrlToPath(request.url)));
     });
     return;
   }
   protocol.handle(LOCAL_FILE_SCHEME, (request) => {
-    const url = new URL(request.url);
-    // Reconstruct the absolute path from host+pathname (Windows drive letter
-    // ends up as the host component: local-file://C/path → C:/path).
-    const host = url.hostname; // e.g. "c" on Windows, "" on Unix
-    const pathname = decodeURIComponent(url.pathname);
-    const filePath = host ? path.normalize(`${host}:${pathname}`) : path.normalize(pathname);
+    const filePath = path.normalize(localFileUrlToPath(request.url));
     return net.fetch(pathToFileURL(filePath).toString());
   });
 }
