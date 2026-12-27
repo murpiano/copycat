@@ -3,7 +3,7 @@
 Русский&emsp;[English](README.en.md)
 
 <p>
-  <img src="docs/screenshot-1.png" width="100%" alt="История буфера обмена Copycat в тёмной теме">
+  <img src="docs/screenshot-1-ru.png" width="100%" alt="История буфера обмена Copycat в тёмной теме">
 </p>
 
 ---
@@ -27,7 +27,7 @@ Copycat сохраняет историю буфера обмена на ком�
 ## Скриншоты
 
 <p>
-  <img src="docs/screenshot-2.png" width="100%" alt="История буфера обмена Copycat в светлой теме">
+  <img src="docs/screenshot-2-ru.png" width="100%" alt="История буфера обмена Copycat в светлой теме">
 </p>
 
 ## Как это работает
