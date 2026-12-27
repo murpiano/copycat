@@ -54,7 +54,7 @@ jobs:
           # from picking up any ad-hoc signing identity the runner happens to have.
           CSC_IDENTITY_AUTO_DISCOVERY: false
           DEBUG: ${{ (github.event_name == 'workflow_dispatch' && inputs.debug) && 'electron-builder' || '' }}
-      - name: Publish package checksums
+      - name: Publish release files and checksums
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,4 +62,4 @@ jobs:
           cd release
           shasum -a 256 ./*.dmg ./*.zip | sed 's#\./##' > SHA256SUMS-macOS.txt
           version=$(node -p "require('../package.json').version")
-          gh release upload "v$version" SHA256SUMS-macOS.txt --clobber
+          gh release upload "v$version" ./*.dmg ./*.zip ./*.blockmap latest-mac.yml SHA256SUMS-macOS.txt --clobber
