@@ -1,71 +1,75 @@
 <h1><img src="docs/logo.png" width="48" valign="middle"> Copycat</h1>
 
+Русский&emsp;[English](README.en.md)
+
 <p>
-  <img src="docs/screenshot-1.png" width="100%" alt="Copycat clipboard history in the dark theme">
+  <img src="docs/screenshot-1.png" width="100%" alt="История буфера обмена Copycat в тёмной теме">
 </p>
 
 ---
 
-Copycat keeps copied text, images, and file references close at hand on Windows and macOS.
+Copycat сохраняет историю буфера обмена на компьютерах с Windows и macOS: текст, изображения и ссылки на файлы всегда под рукой.
 
 [![CI](https://github.com/murpiano/copycat/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/copycat/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/murpiano/copycat?color=informational)](https://github.com/murpiano/copycat/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
+[![Релиз](https://img.shields.io/github/v/release/murpiano/copycat?color=informational)](https://github.com/murpiano/copycat/releases/latest)
+[![Лицензия: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Download](https://github.com/murpiano/copycat/releases/latest)&emsp;[Demo](https://murpiano.github.io/copycat/)
+[Скачать](https://github.com/murpiano/copycat/releases/latest)&emsp;[Демонстрация](https://murpiano.github.io/copycat/)
 
-[What you can do](#what-you-can-do)&emsp;[Install](#install)&emsp;[For developers](#for-developers)&emsp;[System access](#system-access)&emsp;[Settings](#settings)&emsp;[Rough edges](#rough-edges)
+[Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Для разработчиков](#для-разработчиков)&emsp;[Доступ к системе](#доступ-к-системе)&emsp;[Настройки](#настройки)&emsp;[Ограничения](#ограничения)
 
-## What you can do
+## Возможности
 
-Press the global shortcut (`Ctrl+F1` on Windows, `Command+F1` on macOS) to open your clipboard history, then search, star, categorize, reorder, rename, reopen, copy, or paste a card. Copycat captures text, images, and references to files and folders; you can also create a card yourself. Text cards accept up to 200,000 characters, and the 1,000 most recent non-starred cards are kept automatically while starred cards remain until you remove them. If a linked file moves, Copycat can find it again in a watched folder or let you select its new location. Choose Russian or English and a light or dark theme in Settings.
+Откройте историю буфера обмена сочетанием `Ctrl+F1` в Windows или `Command+F1` в macOS. Карточки можно искать, добавлять в избранное, распределять по категориям, перемещать, переименовывать, открывать, копировать и вставлять. Copycat сохраняет текст, изображения и ссылки на файлы и папки; карточку можно создать и вручную.
 
-## Screenshots
+Текстовая карточка вмещает до 200 000 символов. Приложение автоматически хранит 1 000 последних карточек вне избранного; избранные остаются до ручного удаления. Если связанный файл переместился, Copycat может найти его в отслеживаемой папке или предложить указать новое расположение. В настройках доступны русский и английский языки, светлая и тёмная темы.
+
+## Скриншоты
 
 <p>
-  <img src="docs/screenshot-2.png" width="100%" alt="Copycat clipboard history in the light theme">
+  <img src="docs/screenshot-2.png" width="100%" alt="История буфера обмена Copycat в светлой теме">
 </p>
 
-## How it works
+## Как это работает
 
-### Clipboard capture
+### Сохранение буфера обмена
 
-`src/main/clipboard/watcher.ts` checks for clipboard changes, and `capture-pipeline.ts` stores distinct text, images, and file references. `src/main/storage/items-repo.ts` prunes older non-starred cards at the retention limit; starred cards are exempt, so their stored previews can continue to grow.
+`src/main/clipboard/watcher.ts` отслеживает изменения буфера обмена, а `capture-pipeline.ts` сохраняет новые текстовые записи, изображения и ссылки на файлы. При достижении лимита `src/main/storage/items-repo.ts` удаляет старые карточки вне избранного. Избранные не удаляются автоматически, поэтому объём их превью может увеличиваться.
 
-### File links
+### Ссылки на файлы
 
-`src/main/files/location-tracker.ts` watches folders containing linked cards and runs a periodic safety sweep. It can relink a moved file when the destination is already watched; otherwise the card needs the manual locate action.
+`src/main/files/location-tracker.ts` отслеживает папки со связанными файлами и периодически проверяет их состояние. Если файл переместился в уже отслеживаемую папку, приложение может восстановить связь. В остальных случаях новое расположение нужно указать вручную.
 
-### App data and interface
+### Данные приложения и интерфейс
 
-`src/main/storage/db.ts` owns the SQLite history, while generated image previews live beside it in the app's user-data folder. `src/preload/index.ts` exposes a narrow IPC surface to the React interface; the browser demo substitutes sample cards and does not access the operating-system clipboard or files.
+`src/main/storage/db.ts` управляет историей в SQLite. Превью изображений сохраняются рядом с базой в папке данных приложения. `src/preload/index.ts` предоставляет React-интерфейсу ограниченный набор IPC-вызовов. Браузерная демонстрация использует примеры карточек и не обращается к системному буферу обмена или файлам.
 
-## Install
+## Установка
 
-[Download](https://github.com/murpiano/copycat/releases/latest)
+[Скачать](https://github.com/murpiano/copycat/releases/latest)
 
-### For users
+### Для пользователей
 
-Choose the file for your operating system and processor:
+Выберите файл для своей операционной системы и процессора:
 
-| System | Processor | File |
+| Система | Процессор | Файл |
 |---|---|---|
-| Windows 10/11 | 64-bit (x64) | [Copycat-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Setup.exe) |
-| Windows 7 SP1; Windows 10 32-bit (experimental; runtime unverified) | 32-bit and 64-bit (x86/x64) | [Copycat-Windows7-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Windows7-Setup.exe) |
-| macOS 13 or later | Apple Silicon | [Copycat-arm64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-arm64.dmg) |
-| macOS 13 or later | Intel | [Copycat-x64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-x64.dmg) |
+| Windows 10/11 | 64-битный (x64) | [Copycat-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Setup.exe) |
+| Windows 7 SP1; Windows 10 32-bit (экспериментально; работа на устройствах не проверена) | 32- и 64-битный (x86/x64) | [Copycat-Windows7-Setup.exe](https://github.com/murpiano/copycat/releases/latest/download/Copycat-Windows7-Setup.exe) |
+| macOS 13 и новее | Apple Silicon | [Copycat-arm64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-arm64.dmg) |
+| macOS 13 и новее | Intel | [Copycat-x64.dmg](https://github.com/murpiano/copycat/releases/latest/download/Copycat-x64.dmg) |
 
-After downloading, the same files work for online and offline installation. Use the legacy Windows installer for 32-bit PCs; it includes both x86 and x64 builds and does not send diagnostic reports. The installers pass automated build checks; installation and runtime behavior on physical Windows 7/10/11 systems remain unverified.
+После скачивания эти же файлы подходят для установки с интернетом и без него. Для 32-битных компьютеров с Windows используйте установщик для старых систем: он включает сборки x86 и x64 и не отправляет диагностические отчёты. Установщики проходят автоматические проверки сборки; установка и работа на физических устройствах с Windows 7/10/11 остаются непроверенными.
 
-**Windows:** the installer is unsigned, so SmartScreen may warn on first launch. The main Windows installer supports automatic updates when online; update legacy installations manually using their separate installer.
+**Windows:** установщик не подписан, поэтому при первом запуске SmartScreen может показать предупреждение. Основная версия для Windows поддерживает автоматические обновления при наличии интернета. Версию для старых систем обновляйте вручную отдельным установщиком.
 
-**macOS:** the app is unsigned and not notarized, so macOS may require approval in **Privacy & Security**. The global shortcut needs Accessibility access. Install updates from the latest release; automatic updates are not active on macOS.
+**macOS:** приложение не подписано и не прошло нотариализацию Apple, поэтому может потребоваться разрешение в разделе **Конфиденциальность и безопасность**. Для глобального сочетания клавиш нужен доступ к функциям универсального доступа. Обновления устанавливаются из последнего релиза; автоматическое обновление в macOS не включено.
 
-**Uninstall:** on Windows, remove Copycat through **Installed apps**. On macOS, move Copycat from Applications to the Trash. History and settings remain in `%APPDATA%\copycat` on Windows or `~/Library/Application Support/copycat` on macOS; remove that folder separately if you want to delete them.
+**Удаление:** в Windows удалите Copycat через раздел **Установленные приложения**. В macOS переместите Copycat из папки «Программы» в корзину. История и настройки останутся в `%APPDATA%\copycat` в Windows или `~/Library/Application Support/copycat` в macOS. Чтобы удалить и их, отдельно удалите эту папку.
 
-### For developers
+### Для разработчиков
 
-Requires Node.js 22 and npm. The installer builder is included in the project's npm dependencies.
+Нужны Node.js 22 и npm. Инструмент сборки установщиков входит в npm-зависимости проекта.
 
 ```bash
 git clone https://github.com/murpiano/copycat.git
@@ -74,50 +78,50 @@ npm ci
 npm run build
 ```
 
-Run `npm run dev` to start the app during development. The Electron bundles are written to `out/`.
+Для запуска в режиме разработки выполните `npm run dev`. Собранные файлы Electron сохраняются в `out/`.
 
-Build installers on their target operating system:
+Собирайте установщики на целевой операционной системе:
 
-| Build host | Command | Output |
+| Система сборки | Команда | Результат |
 |---|---|---|
-| Windows | `npm run dist` | Windows 10/11 installer in `release/` |
-| Windows | `npm run dist:legacy` | Windows 7 SP1 installer in `release/legacy/` |
-| macOS | `npm run dist:mac` | Intel and Apple Silicon packages in `release/` |
+| Windows | `npm run dist` | Установщик для Windows 10/11 в `release/` |
+| Windows | `npm run dist:legacy` | Установщик для Windows 7 SP1 в `release/legacy/` |
+| macOS | `npm run dist:mac` | Пакеты для Intel и Apple Silicon в `release/` |
 
-The main Windows installer targets x64; the legacy installer includes x86 and x64. Published filenames stay the same between releases; the links above always download the latest stable version. The release workflows in [windows-release.yml](.github/workflows/windows-release.yml) and [macos-release.yml](.github/workflows/macos-release.yml) build the published artifacts.
+Основной установщик Windows предназначен для x64; установщик для старых систем включает x86 и x64. Имена опубликованных файлов не меняются между релизами, поэтому ссылки выше ведут на последнюю стабильную версию. Опубликованные файлы собирают процессы [windows-release.yml](.github/workflows/windows-release.yml) и [macos-release.yml](.github/workflows/macos-release.yml).
 
-## System access
+## Доступ к системе
 
-| What it touches | Why |
+| К чему обращается | Зачем |
 |---|---|
-| Clipboard and global hotkey | Reads clipboard changes while running; the configured shortcut opens the window. Copy and paste actions write a selected card back to the clipboard. |
-| Linked files and folders | Opens a file picker when you add or relink a card, reads linked images for previews, and watches containing folders for moves. |
-| App data | Writes history, settings, and generated image previews to the current user's data folder. |
-| Login items | When you enable **Launch at startup**, registers Copycat to start at sign-in on Windows or macOS. |
-| Network | Checks GitHub Releases for updates; sends crash reports to Sentry only after you enable them in Settings. |
-| Windows PowerShell | Starts `powershell.exe` when placing file references on the Windows clipboard for paste into other apps. |
+| Буфер обмена и глобальное сочетание клавиш | Отслеживает изменения буфера, пока приложение работает; сочетание клавиш открывает окно. Команды копирования и вставки помещают выбранную карточку в буфер обмена. |
+| Связанные файлы и папки | Открывает диалог выбора файла при добавлении карточки или восстановлении связи, читает изображения для превью и отслеживает перемещения файлов в папках. |
+| Данные приложения | Сохраняет историю, настройки и превью в папке данных текущего пользователя. |
+| Автозагрузка | При включении запуска вместе с системой регистрирует Copycat для запуска при входе в Windows или macOS. |
+| Сеть | Проверяет обновления в GitHub Releases; отправляет отчёты о сбоях в Sentry только после включения этой функции в настройках. |
+| Windows PowerShell | Запускает `powershell.exe`, чтобы поместить ссылки на файлы в буфер обмена Windows для вставки в другие приложения. |
 
-Cards and previews are stored locally. The browser demo uses sample data rather than your clipboard history.
+Карточки и превью хранятся локально. Браузерная демонстрация использует примеры данных, а не вашу историю буфера обмена.
 
-## Requirements
+## Требования
 
-Windows 10/11 (32-bit or 64-bit), or macOS 13 or later (Apple Silicon or Intel). A separate experimental installer targets Windows 7 SP1 (32-bit or 64-bit); runtime compatibility remains unverified.
+Windows 10/11 (32- или 64-битная система) либо macOS 13 и новее (Apple Silicon или Intel). Для Windows 7 SP1 (32 или 64 бита) предусмотрен отдельный экспериментальный установщик; совместимость при запуске остаётся непроверенной.
 
-## Settings
+## Настройки
 
-| What | Where |
+| Данные | Расположение |
 |---|---|
-| Windows settings and history | `%APPDATA%\copycat\settings.json` and `%APPDATA%\copycat\db.sqlite` |
-| Windows generated previews | `%APPDATA%\copycat\previews\` |
-| macOS settings and history | `~/Library/Application Support/copycat/settings.json` and `~/Library/Application Support/copycat/db.sqlite` |
-| macOS generated previews | `~/Library/Application Support/copycat/previews/` |
+| Настройки и история в Windows | `%APPDATA%\copycat\settings.json` и `%APPDATA%\copycat\db.sqlite` |
+| Превью в Windows | `%APPDATA%\copycat\previews\` |
+| Настройки и история в macOS | `~/Library/Application Support/copycat/settings.json` и `~/Library/Application Support/copycat/db.sqlite` |
+| Превью в macOS | `~/Library/Application Support/copycat/previews/` |
 
-## Rough edges
+## Ограничения
 
-- Starred cards are not pruned, so a large collection of starred screenshots can grow the preview folder without a size cap.
-- Automatic relinking finds moves only into folders Copycat already watches; other moves need the manual locate action.
-- Reordering a very large starred or category view temporarily renders every card instead of using grid virtualization.
-- macOS file clipboard support uses Finder's legacy path format. Its encoder and decoder have tests, but physical Finder paste has not been verified.
+- Избранные карточки не удаляются автоматически. Большая коллекция избранных скриншотов может увеличивать папку превью без ограничения по объёму.
+- Автоматическое восстановление ссылок работает только при перемещении в уже отслеживаемые папки. В остальных случаях расположение файла нужно указать вручную.
+- При изменении порядка карточек в очень большом избранном или категории приложение временно отображает все карточки вместо виртуализации сетки.
+- В macOS для файлов в буфере обмена используется старый формат путей Finder. Кодирование и декодирование покрыты тестами, но вставка в Finder на физическом устройстве не проверена.
 
 ---
 
